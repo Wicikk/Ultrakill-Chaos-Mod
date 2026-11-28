@@ -1179,15 +1179,6 @@
         "weightMultiplier":  1
     },
     {
-        "id":  "spider_man",
-        "displayName":  "SPIDER MAN",
-        "tier":  "Buff",
-        "duration":  60,
-        "requiresActiveCombat":  false,
-        "shortTag":  "60s",
-        "weightMultiplier":  1
-    },
-    {
         "id":  "eye_of_cthulhu",
         "displayName":  "EYE OF CTHULHU",
         "tier":  "Chaos",
