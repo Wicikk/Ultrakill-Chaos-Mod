@@ -4,6 +4,7 @@ Chaos mod for **ULTRAKILL** (BepInEx 5).
 Every few seconds a random event rolls and changes gameplay — buffs, curses, physics twists, visuals, and enemy spawns.
 
 ## Controls
+- **F6** — Pause / resume automatic randomizer
 - **F7** — Open / close challenge menu
 
 ## Installation
