@@ -154,6 +154,7 @@ namespace UltrakillChaosMod
         public float BloodMoonTimer;
         public int HeavyFogCount;
         public float NonLethalNukeUntil;
+        public Vector3 NukeTargetPos;
         public int ShotgunBoomCount;
         public int BloodHunterCount;
         public int EnragedEnemiesCount;
