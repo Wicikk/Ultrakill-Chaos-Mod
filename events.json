@@ -1126,11 +1126,20 @@
     },
     {
         "id":  "heavy_fog",
-        "displayName":  "HEAVY FOG",
+        "displayName":  "FOG",
         "tier":  "Hard",
         "duration":  30,
         "requiresActiveCombat":  false,
         "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_corpse_minos",
+        "displayName":  "GOD HUSKS",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "CORPSE",
         "weightMultiplier":  1
     }
 ]
