@@ -730,7 +730,7 @@
     },
     {
         "id":  "pacifist_bet",
-        "displayName":  "NO KILLS FOR 10S BET",
+        "displayName":  "NO KILLS",
         "tier":  "Chaos",
         "duration":  0,
         "requiresActiveCombat":  false,
@@ -838,7 +838,7 @@
     },
     {
         "id":  "super_nuke_warning",
-        "displayName":  "MEGA NUKE IN 2.5S!",
+        "displayName":  "MEGA NUKE",
         "tier":  "Chaos",
         "duration":  0,
         "requiresActiveCombat":  false,
@@ -1111,6 +1111,24 @@
         "displayName":  "PIZZA FACE",
         "tier":  "Extreme",
         "duration":  60,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "blood_moon",
+        "displayName":  "BLOOD MOON",
+        "tier":  "Hard",
+        "duration":  15,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "heavy_fog",
+        "displayName":  "HEAVY FOG",
+        "tier":  "Hard",
+        "duration":  30,
         "requiresActiveCombat":  false,
         "shortTag":  null,
         "weightMultiplier":  1
