@@ -1,0 +1,9 @@
+{
+  "name": "UltrakillChaosMod",
+  "version_number": "1.2.0",
+  "website_url": "",
+  "description": "DOORS-style Random Event chaos mod for ULTRAKILL: 100 unique challenges, buffs, curses, physics twists, and enemy ambushes across all levels.",
+  "dependencies": [
+    "BepInEx-BepInExPack-5.4.2100"
+  ]
+}
