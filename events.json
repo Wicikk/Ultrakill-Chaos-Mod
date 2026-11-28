@@ -1141,5 +1141,32 @@
         "requiresActiveCombat":  true,
         "shortTag":  "CORPSE",
         "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_herobrine",
+        "displayName":  "HEROBRINE",
+        "tier":  "Extreme",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "war_gauntlet",
+        "displayName":  "WAR",
+        "tier":  "Extreme",
+        "duration":  60,
+        "requiresActiveCombat":  true,
+        "shortTag":  "60s",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_swordsmachine_duo",
+        "displayName":  "SWORDMACHINE?",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "DUO",
+        "weightMultiplier":  1
     }
 ]
