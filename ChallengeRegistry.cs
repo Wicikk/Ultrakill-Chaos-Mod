@@ -297,7 +297,7 @@ namespace UltrakillChaosMod
 
             // 29. LOW PITCHED
             logic["low_pitched"] = new EventLogic(delegate(ChaosRuntime rt) { rt.LowPitchCount++; ApplyCurrentPitch(rt); },
-                null,
+                delegate(ChaosRuntime rt, float dt) { ApplyCurrentPitch(rt); },
                 delegate(ChaosRuntime rt) { rt.LowPitchCount = Mathf.Max(0, rt.LowPitchCount - 1); ApplyCurrentPitch(rt); }
             );
 
@@ -833,38 +833,26 @@ namespace UltrakillChaosMod
                     if (nm == null) return;
                     Vector3 target = nm.transform.position;
 
-                    // Visible red danger zone disc + vertical beacon so player can see where to run
+                    // Sleek glowing LineRenderer danger ring on the ground
                     GameObject marker = new GameObject("MegaNukeMarker");
                     marker.transform.position = target;
+                    LineRenderer lr = marker.AddComponent<LineRenderer>();
+                    lr.useWorldSpace = false;
+                    lr.loop = true;
+                    int segs = 48;
+                    lr.positionCount = segs;
+                    lr.startWidth = 0.25f;
+                    lr.endWidth = 0.25f;
                     Shader spr = Shader.Find("Sprites/Default");
                     if (spr == null) spr = Shader.Find("UI/Default");
-
-                    GameObject disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    Collider dc = disc.GetComponent<Collider>();
-                    if (dc != null) UnityEngine.Object.Destroy(dc);
-                    disc.transform.SetParent(marker.transform, false);
-                    disc.transform.localPosition = new Vector3(0f, 0.1f, 0f);
-                    disc.transform.localScale = new Vector3(24f, 0.08f, 24f);
-                    Renderer dr = disc.GetComponent<Renderer>();
-                    if (dr != null && spr != null)
+                    if (spr != null) lr.material = new Material(spr);
+                    lr.startColor = new Color(1f, 0.14f, 0.06f, 0.95f);
+                    lr.endColor = new Color(1f, 0.14f, 0.06f, 0.95f);
+                    float radius = 14f;
+                    for (int i = 0; i < segs; i++)
                     {
-                        Material dm = new Material(spr);
-                        dm.color = new Color(1f, 0.08f, 0.05f, 0.42f);
-                        dr.material = dm;
-                    }
-
-                    GameObject beam = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    Collider bc = beam.GetComponent<Collider>();
-                    if (bc != null) UnityEngine.Object.Destroy(bc);
-                    beam.transform.SetParent(marker.transform, false);
-                    beam.transform.localPosition = new Vector3(0f, 18f, 0f);
-                    beam.transform.localScale = new Vector3(1.2f, 18f, 1.2f);
-                    Renderer br = beam.GetComponent<Renderer>();
-                    if (br != null && spr != null)
-                    {
-                        Material bm = new Material(spr);
-                        bm.color = new Color(1f, 0.15f, 0.05f, 0.55f);
-                        br.material = bm;
+                        float ang = (i / (float)segs) * Mathf.PI * 2f;
+                        lr.SetPosition(i, new Vector3(Mathf.Cos(ang) * radius, 0.18f, Mathf.Sin(ang) * radius));
                     }
 
                     rt.DelayedActions.Add(new DelayedAction
@@ -879,12 +867,13 @@ namespace UltrakillChaosMod
                                 GameObject nuke = UnityEngine.Object.Instantiate(drm.superExplosion, target, Quaternion.identity);
                                 if (nuke != null)
                                 {
-                                    nuke.transform.localScale = Vector3.one * 3.0f;
+                                    nuke.transform.localScale = Vector3.one * 8.0f;
                                     Explosion[] exps = nuke.GetComponentsInChildren<Explosion>(true);
                                     for (int i = 0; i < exps.Length; i++)
                                     {
                                         if (exps[i] == null) continue;
-                                        exps[i].maxSize = Mathf.Max(exps[i].maxSize * 2.2f, 36f);
+                                        exps[i].maxSize = Mathf.Max(exps[i].maxSize * 5.0f, 150f);
+                                        exps[i].speed = 4.0f;
                                         exps[i].damage = 65;
                                         exps[i].playerDamageOverride = 65;
                                     }
@@ -2121,7 +2110,11 @@ namespace UltrakillChaosMod
         private static void ApplyCurrentPitch(ChaosRuntime rt)
         {
             TimeController tc = ChaosRuntime.GetSingleton<TimeController>();
-            if (tc != null) tc.SetAllPitch(tc.timeScale);
+            if (tc != null)
+            {
+                tc.controlPitch = true;
+                tc.SetAllPitch(tc.timeScale);
+            }
         }
 
         private static void RestoreTimeSafely()
