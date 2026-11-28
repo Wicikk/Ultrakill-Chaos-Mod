@@ -36,12 +36,17 @@ namespace UltrakillChaosMod
         private AudioSource _videoAudio;
         private RenderTexture _videoRt;
         private bool _videoStarted;
+        private bool _videoSavedAudio;
+        private float _videoSavedVol = 1f;
 
         // Eye of Cthulhu flying screen distraction
         private RawImage _eyeImage;
         private Texture2D _eyeSheet;
         private Vector2 _eyePos = new Vector2(-200f, 150f);
-        private Vector2 _eyeVel = new Vector2(165f, 115f);
+        private float _eyeMoveAngle = 25f;
+        private float _eyeVisualAngle = 115f;
+        private float _eyeTurnTarget = 25f;
+        private float _eyeRetargetTimer;
         private float _eyeAnimTimer;
 
         private readonly List<ActiveRowVisual> _activeRows = new List<ActiveRowVisual>();
@@ -317,8 +322,11 @@ namespace UltrakillChaosMod
             _videoAudio = _videoObj.AddComponent<AudioSource>();
             _videoAudio.spatialBlend = 0f;
             _videoAudio.volume = 1f;
+            _videoAudio.ignoreListenerVolume = true;
+            _videoAudio.ignoreListenerPause = true;
             _videoPlayer = _videoObj.AddComponent<VideoPlayer>();
             _videoPlayer.playOnAwake = false;
+            _videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime;
             _videoPlayer.renderMode = VideoRenderMode.RenderTexture;
             _videoPlayer.audioOutputMode = VideoAudioOutputMode.AudioSource;
             _videoPlayer.SetTargetAudioSource(0, _videoAudio);
@@ -923,6 +931,14 @@ namespace UltrakillChaosMod
                 _videoRaw.texture = _videoRt;
                 _videoPlayer.targetTexture = _videoRt;
             }
+            if (!_videoSavedAudio)
+            {
+                _videoSavedVol = AudioListener.volume;
+                _videoSavedAudio = true;
+            }
+            AudioListener.volume = 0f;
+            Time.timeScale = 0f;
+
             _videoPlayer.url = filePath;
             _videoObj.SetActive(true);
             _videoObj.transform.SetAsLastSibling();
@@ -932,9 +948,19 @@ namespace UltrakillChaosMod
 
         public void StopFullscreenVideo()
         {
+            bool wasPlaying = _videoStarted;
             _videoStarted = false;
             if (_videoPlayer != null) _videoPlayer.Stop();
             if (_videoObj != null) _videoObj.SetActive(false);
+            if (wasPlaying)
+            {
+                Time.timeScale = 1f;
+                if (_videoSavedAudio)
+                {
+                    AudioListener.volume = _videoSavedVol;
+                    _videoSavedAudio = false;
+                }
+            }
         }
 
         public void SetWarTimer(bool visible, float secondsLeft, int aliveCount)
@@ -1106,16 +1132,33 @@ namespace UltrakillChaosMod
                 {
                     if (!_eyeImage.gameObject.activeSelf) _eyeImage.gameObject.SetActive(true);
                     float udt = Time.unscaledDeltaTime;
-                    _eyePos += _eyeVel * udt;
-                    if (_eyePos.x > 820f) { _eyePos.x = 820f; _eyeVel.x = -Mathf.Abs(_eyeVel.x); }
-                    else if (_eyePos.x < -820f) { _eyePos.x = -820f; _eyeVel.x = Mathf.Abs(_eyeVel.x); }
-                    if (_eyePos.y > 430f) { _eyePos.y = 430f; _eyeVel.y = -Mathf.Abs(_eyeVel.y); }
-                    else if (_eyePos.y < -430f) { _eyePos.y = -430f; _eyeVel.y = Mathf.Abs(_eyeVel.y); }
 
+                    // Smoothly steer away from screen edges instead of snapping
+                    _eyeRetargetTimer -= udt;
+                    bool nearEdge = Mathf.Abs(_eyePos.x) > 620f || Mathf.Abs(_eyePos.y) > 290f;
+                    if (nearEdge)
+                    {
+                        Vector2 toCenter = (-_eyePos).normalized;
+                        _eyeTurnTarget = Mathf.Atan2(toCenter.y, toCenter.x) * Mathf.Rad2Deg + UnityEngine.Random.Range(-35f, 35f);
+                        _eyeRetargetTimer = 1.2f;
+                    }
+                    else if (_eyeRetargetTimer <= 0f)
+                    {
+                        _eyeRetargetTimer = UnityEngine.Random.Range(1.5f, 3.0f);
+                        _eyeTurnTarget = _eyeMoveAngle + UnityEngine.Random.Range(-70f, 70f);
+                    }
+
+                    _eyeMoveAngle = Mathf.MoveTowardsAngle(_eyeMoveAngle, _eyeTurnTarget, udt * 110f);
+                    float rad = _eyeMoveAngle * Mathf.Deg2Rad;
+                    Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
+                    _eyePos += dir * (175f * udt);
+                    _eyePos.x = Mathf.Clamp(_eyePos.x, -830f, 830f);
+                    _eyePos.y = Mathf.Clamp(_eyePos.y, -440f, 440f);
+
+                    _eyeVisualAngle = Mathf.LerpAngle(_eyeVisualAngle, _eyeMoveAngle + 90f, Mathf.Clamp01(udt * 6f));
                     RectTransform ert = _eyeImage.rectTransform;
                     ert.anchoredPosition = _eyePos;
-                    float ang = Mathf.Atan2(_eyeVel.y, _eyeVel.x) * Mathf.Rad2Deg + 90f;
-                    ert.localRotation = Quaternion.Euler(0f, 0f, ang);
+                    ert.localRotation = Quaternion.Euler(0f, 0f, _eyeVisualAngle);
 
                     _eyeAnimTimer += udt * 8f;
                     int f = Mathf.FloorToInt(_eyeAnimTimer) % 3;
