@@ -230,7 +230,11 @@ namespace UltrakillChaosMod
 
                 if (rt.SmallPlayerCount > 0)
                 {
-                    __instance.transform.position -= Vector3.up * 0.85f;
+                    __instance.transform.localPosition = __instance.defaultPos - Vector3.up * 0.85f;
+                }
+                else if (rt.HulkCount > 0)
+                {
+                    __instance.transform.localPosition = __instance.defaultPos + Vector3.up * 1.35f;
                 }
 
                 if (__instance.cam != null)
@@ -404,6 +408,18 @@ namespace UltrakillChaosMod
                 }
             }
 
+            [HarmonyPatch(typeof(PhysicalShockwave), "Start")]
+            [HarmonyPostfix]
+            private static void ShockwaveStartPostfix(PhysicalShockwave __instance)
+            {
+                if (Instance != null && Instance.Runtime != null && Instance.Runtime.HulkCount > 0 && __instance != null && !__instance.enemy)
+                {
+                    __instance.damage = Mathf.Max(__instance.damage * 4, 80);
+                    __instance.maxSize *= 2.2f;
+                    __instance.force *= 2f;
+                }
+            }
+
             [HarmonyPatch(typeof(Explosion), "Start")]
             [HarmonyPrefix]
             private static void ExplosionStartPrefix(Explosion __instance)
@@ -424,6 +440,10 @@ namespace UltrakillChaosMod
                 if (Mathf.Abs(mult - 1f) > 0.01f)
                 {
                     damage = Mathf.Max(1, Mathf.RoundToInt(damage * mult));
+                }
+                if (Instance.Runtime.WarCount > 0)
+                {
+                    damage = Mathf.Max(1, Mathf.RoundToInt(damage * 0.5f));
                 }
                 if (Time.unscaledTime <= Instance.Runtime.NonLethalNukeUntil && __instance != null)
                 {
@@ -1202,7 +1222,8 @@ namespace UltrakillChaosMod
                 true,
                 hintLabel,
                 _runtime.V1RagedCount > 0,
-                _runtime.MagicMushroomsCount > 0
+                _runtime.MagicMushroomsCount > 0,
+                _runtime.EyeOfCthulhuActive
             );
         }
 
@@ -1273,6 +1294,8 @@ namespace UltrakillChaosMod
                 if (!_plugin.AllowBuffs.Value && def.Tier == ChallengeTier.Buff) continue;
                 if (def.RequiresActiveCombat && !combatReady) continue;
                 if (def.CustomCondition != null && !def.CustomCondition()) continue;
+                if (def.Id == "surprise_video" && _pickedCounts.ContainsKey(def.Id)) continue;
+                if (def.Id == "eye_of_cthulhu" && _runtime.EyeOfCthulhuActive) continue;
                 if (IsActiveId(def.Id)) continue;
                 if (HasConflictWithActive(def)) continue;
 
