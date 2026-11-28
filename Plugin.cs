@@ -427,8 +427,15 @@ namespace UltrakillChaosMod
                 }
                 if (Time.unscaledTime <= Instance.Runtime.NonLethalNukeUntil && __instance != null)
                 {
-                    if (__instance.hp <= 1) return false;
-                    if (damage >= __instance.hp) damage = __instance.hp - 1;
+                    float distFromCore = Vector3.Distance(__instance.transform.position, Instance.Runtime.NukeTargetPos);
+                    if (distFromCore > 14.5f)
+                    {
+                        // Outer shockwave: 25 damage and non-lethal
+                        damage = 25;
+                        if (__instance.hp <= 1) return false;
+                        if (damage >= __instance.hp) damage = __instance.hp - 1;
+                    }
+                    // Inner blast (<= 14.5m): keeps full 65 lethal damage
                 }
                 return true;
             }
@@ -1309,7 +1316,8 @@ namespace UltrakillChaosMod
             {
                 int times;
                 _pickedCounts.TryGetValue(pool[i].Id, out times);
-                double w = (1.0 / Math.Pow(3.0, times)) * pool[i].WeightMultiplier;
+                double repeatBase = (pool[i].Id == "super_nuke_warning") ? 5.0 : 3.0;
+                double w = (1.0 / Math.Pow(repeatBase, times)) * pool[i].WeightMultiplier;
                 weights[i] = w;
                 totalWeight += w;
             }
