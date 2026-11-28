@@ -150,6 +150,10 @@ namespace UltrakillChaosMod
         public int FlameCount;
         public int PizzaFaceCount;
         public int NoPlayerDamageCount;
+        public int BloodMoonCount;
+        public float BloodMoonTimer;
+        public int HeavyFogCount;
+        public float NonLethalNukeUntil;
         public int ShotgunBoomCount;
         public int BloodHunterCount;
         public int EnragedEnemiesCount;
@@ -393,6 +397,10 @@ namespace UltrakillChaosMod
             FlameCount = 0;
             PizzaFaceCount = 0;
             NoPlayerDamageCount = 0;
+            BloodMoonCount = 0;
+            BloodMoonTimer = 0f;
+            HeavyFogCount = 0;
+            NonLethalNukeUntil = 0f;
             ShotgunBoomCount = 0;
             BloodHunterCount = 0;
             EnragedEnemiesCount = 0;
