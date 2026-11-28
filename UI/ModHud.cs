@@ -41,7 +41,7 @@ namespace UltrakillChaosMod
         private RawImage _eyeImage;
         private Texture2D _eyeSheet;
         private Vector2 _eyePos = new Vector2(-200f, 150f);
-        private Vector2 _eyeVel = new Vector2(420f, 290f);
+        private Vector2 _eyeVel = new Vector2(165f, 115f);
         private float _eyeAnimTimer;
 
         private readonly List<ActiveRowVisual> _activeRows = new List<ActiveRowVisual>();
@@ -331,7 +331,7 @@ namespace UltrakillChaosMod
             eyeRt.anchorMin = new Vector2(0.5f, 0.5f);
             eyeRt.anchorMax = new Vector2(0.5f, 0.5f);
             eyeRt.pivot = new Vector2(0.5f, 0.5f);
-            eyeRt.sizeDelta = new Vector2(240f, 160f);
+            eyeRt.sizeDelta = new Vector2(150f, 220f);
             _eyeImage = eyeObj.AddComponent<RawImage>();
             _eyeImage.raycastTarget = false;
             LoadEyeSheet();
@@ -1114,7 +1114,7 @@ namespace UltrakillChaosMod
 
                     RectTransform ert = _eyeImage.rectTransform;
                     ert.anchoredPosition = _eyePos;
-                    float ang = Mathf.Atan2(_eyeVel.y, _eyeVel.x) * Mathf.Rad2Deg;
+                    float ang = Mathf.Atan2(_eyeVel.y, _eyeVel.x) * Mathf.Rad2Deg + 90f;
                     ert.localRotation = Quaternion.Euler(0f, 0f, ang);
 
                     _eyeAnimTimer += udt * 8f;
