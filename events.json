@@ -1,4 +1,4 @@
-[
+﻿[
     {
         "id":  "no_arms",
         "displayName":  "NO ARMS",
@@ -328,15 +328,6 @@
         "displayName":  "ULTRAPAINT",
         "tier":  "Extreme",
         "duration":  10,
-        "requiresActiveCombat":  false,
-        "shortTag":  null,
-        "weightMultiplier":  1
-    },
-    {
-        "id":  "blood_drain",
-        "displayName":  "HP DRAIN",
-        "tier":  "Hard",
-        "duration":  18,
         "requiresActiveCombat":  false,
         "shortTag":  null,
         "weightMultiplier":  1
@@ -1143,15 +1134,6 @@
         "weightMultiplier":  1
     },
     {
-        "id":  "spawn_herobrine",
-        "displayName":  "HEROBRINE",
-        "tier":  "Extreme",
-        "duration":  22,
-        "requiresActiveCombat":  false,
-        "shortTag":  null,
-        "weightMultiplier":  1
-    },
-    {
         "id":  "war_gauntlet",
         "displayName":  "WAR",
         "tier":  "Extreme",
@@ -1171,11 +1153,47 @@
     },
     {
         "id":  "surprise_video",
-        "displayName":  "VIDEO",
+        "displayName":  "GABRIEL EDIT",
         "tier":  "Fun",
         "duration":  0,
         "requiresActiveCombat":  false,
         "shortTag":  "MP4",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "big_head",
+        "displayName":  "BIG HEAD",
+        "tier":  "Fun",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "hulk_mode",
+        "displayName":  "HULK",
+        "tier":  "Chaos",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spider_man",
+        "displayName":  "SPIDER MAN",
+        "tier":  "Buff",
+        "duration":  60,
+        "requiresActiveCombat":  false,
+        "shortTag":  "60s",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "eye_of_cthulhu",
+        "displayName":  "EYE OF CTHULHU",
+        "tier":  "Chaos",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "INF",
         "weightMultiplier":  1
     }
 ]
