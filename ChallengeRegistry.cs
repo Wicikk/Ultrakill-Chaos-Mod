@@ -1337,7 +1337,351 @@ namespace UltrakillChaosMod
                 null, null
             );
 
+            // 128. HEROBRINE
+            logic["spawn_herobrine"] = new EventLogic(
+                delegate(ChaosRuntime rt) { rt.HerobrineCount++; SpawnHerobrine(); },
+                delegate(ChaosRuntime rt, float dt) { UpdateHerobrine(dt); },
+                delegate(ChaosRuntime rt)
+                {
+                    rt.HerobrineCount = Mathf.Max(0, rt.HerobrineCount - 1);
+                    if (rt.HerobrineCount == 0) DestroyHerobrine();
+                }
+            );
+
+            // 129. WAR (10 Radiant Soldiers + 4 Guttermen + 4 Guttertanks, 60s to kill all or die)
+            logic["war_gauntlet"] = new EventLogic(
+                delegate(ChaosRuntime rt) { StartWar(rt); },
+                delegate(ChaosRuntime rt, float dt) { UpdateWar(rt, dt); },
+                delegate(ChaosRuntime rt) { EndWar(rt); }
+            );
+
+            // 130. SWORDMACHINE? (Agony & Tundra)
+            logic["spawn_swordsmachine_duo"] = new EventLogic(
+                delegate(ChaosRuntime rt) { SpawnAgonyAndTundra(rt); },
+                null, null
+            );
+
             return EventLoader.LoadFromJson(logic);
+        }
+
+        // --- HEROBRINE (Blockbench 6-cube mesh + herobrine_skin.png) ---
+        private static GameObject _herobrineObj;
+        private static Texture2D _herobrineTex;
+        private static float _herobrineHitCd;
+        private static float _herobrineTpTimer;
+
+        private static Texture2D EnsureHerobrineTex()
+        {
+            if (_herobrineTex != null) return _herobrineTex;
+            try
+            {
+                using (System.IO.Stream s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("herobrine_skin.png"))
+                {
+                    if (s == null) return null;
+                    byte[] bytes = new byte[s.Length];
+                    int read = 0;
+                    while (read < bytes.Length)
+                    {
+                        int n = s.Read(bytes, read, bytes.Length - read);
+                        if (n <= 0) break;
+                        read += n;
+                    }
+                    Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (ImageConversion.LoadImage(tex, bytes))
+                    {
+                        tex.filterMode = FilterMode.Point;
+                        tex.wrapMode = TextureWrapMode.Clamp;
+                        _herobrineTex = tex;
+                    }
+                }
+            }
+            catch { }
+            return _herobrineTex;
+        }
+
+        private static void AddMcBox(List<Vector3> verts, List<int> tris, List<Vector2> uvs,
+            Vector3 from, Vector3 to,
+            Vector4 uvNorth, Vector4 uvEast, Vector4 uvSouth, Vector4 uvWest, Vector4 uvUp, Vector4 uvDown)
+        {
+            // Scale Minecraft units (16 = 1 block, 32 units tall) -> ~2.0m tall, centered on X/Z=8, feet at Y=-15
+            float s = 1f / 16f;
+            Vector3 mn = new Vector3((from.x - 8f) * s, (from.y + 15f) * s, (from.z - 8f) * s);
+            Vector3 mx = new Vector3((to.x - 8f) * s, (to.y + 15f) * s, (to.z - 8f) * s);
+
+            // 6 faces: North(-Z), South(+Z), East(+X), West(-X), Up(+Y), Down(-Y)
+            AddQuad(verts, tris, uvs, new Vector3(mn.x, mn.y, mn.z), new Vector3(mx.x, mn.y, mn.z), new Vector3(mx.x, mx.y, mn.z), new Vector3(mn.x, mx.y, mn.z), uvNorth);
+            AddQuad(verts, tris, uvs, new Vector3(mx.x, mn.y, mx.z), new Vector3(mn.x, mn.y, mx.z), new Vector3(mn.x, mx.y, mx.z), new Vector3(mx.x, mx.y, mx.z), uvSouth);
+            AddQuad(verts, tris, uvs, new Vector3(mx.x, mn.y, mn.z), new Vector3(mx.x, mn.y, mx.z), new Vector3(mx.x, mx.y, mx.z), new Vector3(mx.x, mx.y, mn.z), uvEast);
+            AddQuad(verts, tris, uvs, new Vector3(mn.x, mn.y, mx.z), new Vector3(mn.x, mn.y, mn.z), new Vector3(mn.x, mx.y, mn.z), new Vector3(mn.x, mx.y, mx.z), uvWest);
+            AddQuad(verts, tris, uvs, new Vector3(mn.x, mx.y, mn.z), new Vector3(mx.x, mx.y, mn.z), new Vector3(mx.x, mx.y, mx.z), new Vector3(mn.x, mx.y, mx.z), uvUp);
+            AddQuad(verts, tris, uvs, new Vector3(mn.x, mn.y, mx.z), new Vector3(mx.x, mn.y, mx.z), new Vector3(mx.x, mn.y, mn.z), new Vector3(mn.x, mn.y, mn.z), uvDown);
+        }
+
+        private static void AddQuad(List<Vector3> verts, List<int> tris, List<Vector2> uvs,
+            Vector3 bl, Vector3 br, Vector3 tr, Vector3 tl, Vector4 uv16)
+        {
+            int idx = verts.Count;
+            verts.Add(bl); verts.Add(br); verts.Add(tr); verts.Add(tl);
+            tris.Add(idx); tris.Add(idx + 2); tris.Add(idx + 1);
+            tris.Add(idx); tris.Add(idx + 3); tris.Add(idx + 2);
+
+            float u0 = uv16.x / 16f;
+            float v1 = 1f - (uv16.y / 16f);
+            float u1 = uv16.z / 16f;
+            float v0 = 1f - (uv16.w / 16f);
+            uvs.Add(new Vector2(u0, v0));
+            uvs.Add(new Vector2(u1, v0));
+            uvs.Add(new Vector2(u1, v1));
+            uvs.Add(new Vector2(u0, v1));
+        }
+
+        private static Mesh BuildHerobrineMesh()
+        {
+            List<Vector3> verts = new List<Vector3>();
+            List<int> tris = new List<int>();
+            List<Vector2> uvs = new List<Vector2>();
+
+            // Head
+            AddMcBox(verts, tris, uvs, new Vector3(4, 9, 4), new Vector3(12, 17, 12),
+                new Vector4(2, 2, 4, 4), new Vector4(0, 2, 2, 4), new Vector4(6, 2, 8, 4), new Vector4(4, 2, 6, 4), new Vector4(4, 2, 2, 0), new Vector4(6, 0, 4, 2));
+            // Left Arm
+            AddMcBox(verts, tris, uvs, new Vector3(0, -3, 6), new Vector3(4, 9, 10),
+                new Vector4(9, 13, 10, 16), new Vector4(8, 13, 9, 16), new Vector4(11, 13, 12, 16), new Vector4(10, 13, 11, 16), new Vector4(10, 13, 9, 12), new Vector4(11, 12, 10, 13));
+            // Right Arm
+            AddMcBox(verts, tris, uvs, new Vector3(12, -3, 6), new Vector3(16, 9, 10),
+                new Vector4(11, 5, 12, 8), new Vector4(10, 5, 11, 8), new Vector4(13, 5, 14, 8), new Vector4(12, 5, 13, 8), new Vector4(12, 5, 11, 4), new Vector4(13, 4, 12, 5));
+            // Torso
+            AddMcBox(verts, tris, uvs, new Vector3(4, -3, 6), new Vector3(12, 9, 10),
+                new Vector4(5, 5, 7, 8), new Vector4(4, 5, 5, 8), new Vector4(8, 5, 10, 8), new Vector4(7, 5, 8, 8), new Vector4(7, 5, 5, 4), new Vector4(9, 4, 7, 5));
+            // Left Leg
+            AddMcBox(verts, tris, uvs, new Vector3(4, -15, 6), new Vector3(8, -3, 10),
+                new Vector4(5, 13, 6, 16), new Vector4(4, 13, 5, 16), new Vector4(7, 13, 8, 16), new Vector4(6, 13, 7, 16), new Vector4(6, 13, 5, 12), new Vector4(7, 12, 6, 13));
+            // Right Leg
+            AddMcBox(verts, tris, uvs, new Vector3(8, -15, 6), new Vector3(12, -3, 10),
+                new Vector4(1, 5, 2, 8), new Vector4(0, 5, 1, 8), new Vector4(3, 5, 4, 8), new Vector4(2, 5, 3, 8), new Vector4(2, 5, 1, 4), new Vector4(3, 4, 2, 5));
+
+            Mesh m = new Mesh();
+            m.vertices = verts.ToArray();
+            m.triangles = tris.ToArray();
+            m.uv = uvs.ToArray();
+            m.RecalculateNormals();
+            return m;
+        }
+
+        private static void SpawnHerobrine()
+        {
+            if (_herobrineObj != null) return;
+            NewMovement nm = ChaosRuntime.GetSingleton<NewMovement>();
+            CameraController cc = ChaosRuntime.GetSingleton<CameraController>();
+            if (nm == null) return;
+
+            Vector3 fwd = cc != null ? cc.transform.forward : nm.transform.forward;
+            fwd.y = 0f;
+            if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward;
+            fwd.Normalize();
+
+            _herobrineObj = new GameObject("ChaosHerobrine");
+            _herobrineObj.transform.position = nm.transform.position + fwd * 11f;
+            _herobrineObj.transform.localScale = Vector3.one * 1.15f;
+
+            MeshFilter mf = _herobrineObj.AddComponent<MeshFilter>();
+            mf.mesh = BuildHerobrineMesh();
+            MeshRenderer mr = _herobrineObj.AddComponent<MeshRenderer>();
+            Shader sh = Shader.Find("Sprites/Default");
+            if (sh == null) sh = Shader.Find("UI/Default");
+            Material mat = new Material(sh);
+            Texture2D tex = EnsureHerobrineTex();
+            if (tex != null) mat.mainTexture = tex;
+            mr.material = mat;
+
+            _herobrineHitCd = 0.8f;
+            _herobrineTpTimer = 3.5f;
+        }
+
+        private static void UpdateHerobrine(float dt)
+        {
+            if (_herobrineObj == null) { SpawnHerobrine(); return; }
+            NewMovement nm = ChaosRuntime.GetSingleton<NewMovement>();
+            if (nm == null) return;
+
+            Vector3 toPlayer = nm.transform.position - _herobrineObj.transform.position;
+            float dist = toPlayer.magnitude;
+            if (dist > 0.2f)
+            {
+                _herobrineObj.transform.position += (toPlayer / dist) * (7.5f * dt);
+            }
+            Vector3 lookAt = new Vector3(nm.transform.position.x, _herobrineObj.transform.position.y, nm.transform.position.z);
+            _herobrineObj.transform.LookAt(lookAt);
+
+            _herobrineTpTimer -= dt;
+            if (_herobrineTpTimer <= 0f)
+            {
+                _herobrineTpTimer = 4.0f;
+                Vector3 randDir = new Vector3(UnityEngine.Random.Range(-1f, 1f), 0f, UnityEngine.Random.Range(-1f, 1f)).normalized;
+                _herobrineObj.transform.position = nm.transform.position + randDir * UnityEngine.Random.Range(5.5f, 10f);
+            }
+
+            if (_herobrineHitCd > 0f) _herobrineHitCd -= dt;
+            if (dist <= 2.2f && _herobrineHitCd <= 0f)
+            {
+                _herobrineHitCd = 2.0f;
+                nm.GetHurt(30, true);
+                DefaultReferenceManager drm = ChaosRuntime.GetSingleton<DefaultReferenceManager>();
+                if (drm != null && drm.explosion != null)
+                {
+                    UnityEngine.Object.Instantiate(drm.explosion, _herobrineObj.transform.position + Vector3.up, Quaternion.identity);
+                }
+            }
+        }
+
+        private static void DestroyHerobrine()
+        {
+            if (_herobrineObj != null)
+            {
+                UnityEngine.Object.Destroy(_herobrineObj);
+                _herobrineObj = null;
+            }
+        }
+
+        // --- WAR (10 Radiant Soldiers + 4 Guttermen + 4 Guttertanks, 60s timer) ---
+        private static void StartWar(ChaosRuntime rt)
+        {
+            rt.WarCount++;
+            rt.WarTimeRemaining = 60f;
+            rt.WarEnemies.Clear();
+
+            SpawnWarGroup(EnemyType.Soldier, 10, true, rt);
+            SpawnWarGroup(EnemyType.Gutterman, 4, false, rt);
+            SpawnWarGroup(EnemyType.Guttertank, 4, false, rt);
+        }
+
+        private static void SpawnWarGroup(EnemyType type, int count, bool radiant, ChaosRuntime rt)
+        {
+            DefaultReferenceManager drm = ChaosRuntime.GetSingleton<DefaultReferenceManager>();
+            NewMovement nm = ChaosRuntime.GetSingleton<NewMovement>();
+            if (drm == null || nm == null) return;
+            GameObject prefab = drm.GetEnemyPrefab(type);
+            if (prefab == null) return;
+
+            Vector3 playerPos = nm.transform.position;
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 spawnPos = FindSafeSpawnPos(playerPos, nm.transform.forward, false, rt.Rng);
+                Quaternion rot = Quaternion.Euler(0f, Quaternion.LookRotation((playerPos - spawnPos).normalized).eulerAngles.y, 0f);
+                GameObject spawned = UnityEngine.Object.Instantiate(prefab, spawnPos, rot);
+                if (spawned != null)
+                {
+                    spawned.SetActive(true);
+                    EnemyIdentifier eid = spawned.GetComponentInChildren<EnemyIdentifier>();
+                    if (eid != null)
+                    {
+                        eid.spawnIn = true;
+                        if (radiant)
+                        {
+                            eid.radianceTier = 1.5f;
+                            eid.BuffAll();
+                        }
+                        rt.WarEnemies.Add(eid);
+                    }
+                }
+            }
+        }
+
+        private static void UpdateWar(ChaosRuntime rt, float dt)
+        {
+            if (rt.WarCount <= 0) return;
+            int alive = 0;
+            for (int i = 0; i < rt.WarEnemies.Count; i++)
+            {
+                EnemyIdentifier eid = rt.WarEnemies[i];
+                if (eid != null && !eid.dead) alive++;
+            }
+
+            if (alive == 0 && rt.WarEnemies.Count > 0)
+            {
+                rt.WarTimeRemaining = 0f;
+                rt.WarEnemies.Clear();
+                if (ChaosPlugin.Instance != null && ChaosPlugin.Instance.Hud != null)
+                {
+                    ChaosPlugin.Instance.Hud.SetWarTimer(false, 0f, 0);
+                    ChaosPlugin.Instance.Hud.ShowBanner("WAR SURVIVED!", 2.5f);
+                }
+                return;
+            }
+
+            rt.WarTimeRemaining -= Time.unscaledDeltaTime;
+            if (ChaosPlugin.Instance != null && ChaosPlugin.Instance.Hud != null)
+            {
+                ChaosPlugin.Instance.Hud.SetWarTimer(true, rt.WarTimeRemaining, alive);
+            }
+
+            if (rt.WarTimeRemaining <= 0f)
+            {
+                NewMovement nm = ChaosRuntime.GetSingleton<NewMovement>();
+                if (nm != null && !nm.dead)
+                {
+                    nm.GetHurt(999, true);
+                }
+                rt.WarEnemies.Clear();
+                if (ChaosPlugin.Instance != null && ChaosPlugin.Instance.Hud != null)
+                {
+                    ChaosPlugin.Instance.Hud.SetWarTimer(false, 0f, 0);
+                }
+            }
+        }
+
+        private static void EndWar(ChaosRuntime rt)
+        {
+            rt.WarCount = Mathf.Max(0, rt.WarCount - 1);
+            if (rt.WarCount == 0)
+            {
+                if (ChaosPlugin.Instance != null && ChaosPlugin.Instance.Hud != null)
+                {
+                    ChaosPlugin.Instance.Hud.SetWarTimer(false, 0f, 0);
+                }
+                rt.WarEnemies.Clear();
+            }
+        }
+
+        // --- SWORDMACHINE? (Agony & Tundra) ---
+        private static void SpawnAgonyAndTundra(ChaosRuntime rt)
+        {
+            DefaultReferenceManager drm = ChaosRuntime.GetSingleton<DefaultReferenceManager>();
+            NewMovement nm = ChaosRuntime.GetSingleton<NewMovement>();
+            if (drm == null || nm == null) return;
+            GameObject prefab = drm.GetEnemyPrefab(EnemyType.Swordsmachine);
+            if (prefab == null) return;
+
+            string[] names = new string[] { "AGONY", "TUNDRA" };
+            Color[] tints = new Color[] { new Color(1f, 0.22f, 0.22f, 1f), new Color(0.25f, 0.58f, 1f, 1f) };
+
+            for (int i = 0; i < 2; i++)
+            {
+                Vector3 spawnPos = FindSafeSpawnPos(nm.transform.position, nm.transform.forward, false, rt.Rng);
+                Quaternion rot = Quaternion.Euler(0f, Quaternion.LookRotation((nm.transform.position - spawnPos).normalized).eulerAngles.y, 0f);
+                GameObject spawned = UnityEngine.Object.Instantiate(prefab, spawnPos, rot);
+                if (spawned != null)
+                {
+                    spawned.SetActive(true);
+                    EnemyIdentifier eid = spawned.GetComponentInChildren<EnemyIdentifier>();
+                    if (eid != null) eid.spawnIn = true;
+
+                    Renderer[] rends = spawned.GetComponentsInChildren<Renderer>(true);
+                    for (int r = 0; r < rends.Length; r++)
+                    {
+                        if (rends[r] == null) continue;
+                        Material[] mats = rends[r].materials;
+                        for (int m = 0; m < mats.Length; m++)
+                        {
+                            if (mats[m] != null) mats[m].color = tints[i];
+                        }
+                        rends[r].materials = mats;
+                    }
+
+                    BossHealthBar bhb = spawned.GetComponentInChildren<BossHealthBar>(true);
+                    if (bhb != null) bhb.bossName = names[i];
+                }
+            }
         }
 
         private static float _fakeDeathEventTimer;
