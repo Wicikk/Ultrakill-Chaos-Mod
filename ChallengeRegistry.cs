@@ -867,6 +867,7 @@ namespace UltrakillChaosMod
                                 GameObject nuke = UnityEngine.Object.Instantiate(drm.superExplosion, target, Quaternion.identity);
                                 if (nuke != null)
                                 {
+                                    rt.NonLethalNukeUntil = Time.unscaledTime + 1.5f;
                                     nuke.transform.localScale = Vector3.one * 8.0f;
                                     Explosion[] exps = nuke.GetComponentsInChildren<Explosion>(true);
                                     for (int i = 0; i < exps.Length; i++)
@@ -874,8 +875,8 @@ namespace UltrakillChaosMod
                                         if (exps[i] == null) continue;
                                         exps[i].maxSize = Mathf.Max(exps[i].maxSize * 5.0f, 150f);
                                         exps[i].speed = 4.0f;
-                                        exps[i].damage = 65;
-                                        exps[i].playerDamageOverride = 65;
+                                        exps[i].damage = 25;
+                                        exps[i].playerDamageOverride = 25;
                                     }
                                 }
                             }
@@ -1178,13 +1179,13 @@ namespace UltrakillChaosMod
             );
 
             // 117. PS1
-            logic["ps1_mode"] = new EventLogic(delegate(ChaosRuntime rt) { SavePixel(rt); rt.Ps1ModeCount++; ApplyCurrentPixel(rt); ApplyPs1Fog(rt); },
-                delegate(ChaosRuntime rt, float dt) { ApplyPs1Fog(rt); },
+            logic["ps1_mode"] = new EventLogic(delegate(ChaosRuntime rt) { SavePixel(rt); rt.Ps1ModeCount++; ApplyCurrentPixel(rt); ApplyActiveFog(rt); },
+                delegate(ChaosRuntime rt, float dt) { ApplyActiveFog(rt); },
                 delegate(ChaosRuntime rt)
                 {
                     rt.Ps1ModeCount = Mathf.Max(0, rt.Ps1ModeCount - 1);
                     ApplyCurrentPixel(rt);
-                    if (rt.Ps1ModeCount == 0) RestorePs1Fog(rt);
+                    ApplyActiveFog(rt);
                 }
             );
 
@@ -1277,6 +1278,51 @@ namespace UltrakillChaosMod
                         DestroyPizzaFace();
                         StopPizzaMusic();
                     }
+                }
+            );
+
+            // 125. BLOOD MOON (red fog + 1 HP drain every 0.5s, non-lethal, no screen text)
+            logic["blood_moon"] = new EventLogic(
+                delegate(ChaosRuntime rt)
+                {
+                    rt.BloodMoonCount++;
+                    rt.BloodMoonTimer = 0.5f;
+                    ApplyActiveFog(rt);
+                },
+                delegate(ChaosRuntime rt, float dt)
+                {
+                    ApplyActiveFog(rt);
+                    NewMovement nm = ChaosRuntime.GetSingleton<NewMovement>();
+                    if (nm == null || nm.dead) return;
+                    rt.BloodMoonTimer -= Time.unscaledDeltaTime;
+                    if (rt.BloodMoonTimer <= 0f)
+                    {
+                        rt.BloodMoonTimer += 0.5f;
+                        ApplyNonLethalDrain(nm, 1, false);
+                    }
+                },
+                delegate(ChaosRuntime rt)
+                {
+                    rt.BloodMoonCount = Mathf.Max(0, rt.BloodMoonCount - 1);
+                    ApplyActiveFog(rt);
+                }
+            );
+
+            // 126. HEAVY FOG (very thick fog for 30s)
+            logic["heavy_fog"] = new EventLogic(
+                delegate(ChaosRuntime rt)
+                {
+                    rt.HeavyFogCount++;
+                    ApplyActiveFog(rt);
+                },
+                delegate(ChaosRuntime rt, float dt)
+                {
+                    ApplyActiveFog(rt);
+                },
+                delegate(ChaosRuntime rt)
+                {
+                    rt.HeavyFogCount = Mathf.Max(0, rt.HeavyFogCount - 1);
+                    ApplyActiveFog(rt);
                 }
             );
 
@@ -1822,25 +1868,37 @@ namespace UltrakillChaosMod
             }
         }
 
-        private static void ApplyPs1Fog(ChaosRuntime rt)
+        private static void ApplyActiveFog(ChaosRuntime rt)
         {
-            if (!rt.HasSavedFog)
+            if (rt.BloodMoonCount > 0 || rt.HeavyFogCount > 0 || rt.Ps1ModeCount > 0)
             {
-                rt.SavedFogEnabled = RenderSettings.fog;
-                rt.SavedFogMode = RenderSettings.fogMode;
-                rt.SavedFogColor = RenderSettings.fogColor;
-                rt.SavedFogDensity = RenderSettings.fogDensity;
-                rt.HasSavedFog = true;
+                if (!rt.HasSavedFog)
+                {
+                    rt.SavedFogEnabled = RenderSettings.fog;
+                    rt.SavedFogMode = RenderSettings.fogMode;
+                    rt.SavedFogColor = RenderSettings.fogColor;
+                    rt.SavedFogDensity = RenderSettings.fogDensity;
+                    rt.HasSavedFog = true;
+                }
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                if (rt.BloodMoonCount > 0)
+                {
+                    RenderSettings.fogColor = new Color(0.45f, 0.02f, 0.02f, 1f);
+                    RenderSettings.fogDensity = rt.HeavyFogCount > 0 ? 0.13f : 0.06f;
+                }
+                else if (rt.HeavyFogCount > 0)
+                {
+                    RenderSettings.fogColor = new Color(0.55f, 0.58f, 0.62f, 1f);
+                    RenderSettings.fogDensity = 0.14f;
+                }
+                else
+                {
+                    RenderSettings.fogColor = new Color(0.18f, 0.2f, 0.22f, 1f);
+                    RenderSettings.fogDensity = 0.085f;
+                }
             }
-            RenderSettings.fog = true;
-            RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogColor = new Color(0.18f, 0.2f, 0.22f, 1f);
-            RenderSettings.fogDensity = 0.085f;
-        }
-
-        private static void RestorePs1Fog(ChaosRuntime rt)
-        {
-            if (rt.HasSavedFog)
+            else if (rt.HasSavedFog)
             {
                 RenderSettings.fog = rt.SavedFogEnabled;
                 RenderSettings.fogMode = rt.SavedFogMode;
