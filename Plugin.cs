@@ -417,14 +417,20 @@ namespace UltrakillChaosMod
 
             [HarmonyPatch(typeof(NewMovement), "GetHurt")]
             [HarmonyPrefix]
-            private static void GetHurtPrefix(ref int damage)
+            private static bool GetHurtPrefix(NewMovement __instance, ref int damage)
             {
-                if (Instance == null || Instance.Runtime == null || damage <= 0) return;
+                if (Instance == null || Instance.Runtime == null || damage <= 0) return true;
                 float mult = Instance.Runtime.GetDamageTakenMultiplier();
                 if (Mathf.Abs(mult - 1f) > 0.01f)
                 {
                     damage = Mathf.Max(1, Mathf.RoundToInt(damage * mult));
                 }
+                if (Time.unscaledTime <= Instance.Runtime.NonLethalNukeUntil && __instance != null)
+                {
+                    if (__instance.hp <= 1) return false;
+                    if (damage >= __instance.hp) damage = __instance.hp - 1;
+                }
+                return true;
             }
 
             [HarmonyPatch(typeof(NewMovement), "GetHealth")]
