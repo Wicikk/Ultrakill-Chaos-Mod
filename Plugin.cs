@@ -17,7 +17,7 @@ namespace UltrakillChaosMod
     {
         public const string PluginGuid = "com.pampers228.ultrakill.chaosmod";
         public const string PluginName = "Ultrakill:Chaos Mod";
-        public const string PluginVersion = "1.2.0";
+        public const string PluginVersion = "1.0.0";
 
         public static ChaosPlugin Instance;
         public static ManualLogSource Log;
@@ -38,9 +38,6 @@ namespace UltrakillChaosMod
         internal ConfigEntry<bool> ShowActiveChallenges;
         internal ConfigEntry<bool> ShowNextEventTimer;
         internal ConfigEntry<float> HudSoundVolume;
-        internal ConfigEntry<Key> OpenWindowKey;
-        internal ConfigEntry<Key> AltOpenWindowKey;
-        internal ConfigEntry<Key> InstantChaosKey;
         internal ConfigEntry<Key> SelectorMenuKey;
 
         private void Awake()
@@ -56,10 +53,7 @@ namespace UltrakillChaosMod
             AllowEnemySpawns = Config.Bind("Challenges", "AllowEnemySpawns", true, "Allow challenges that spawn enemies.");
             AllowBuffs = Config.Bind("Challenges", "AllowBuffs", true, "Allow positive buff challenges.");
             AllowNumpadVote = Config.Bind("Controls", "AllowNumpadPick", true, "Allow pressing Numpad 1-4 while the window is open to pick one of the 4 challenges early.");
-            OpenWindowKey = Config.Bind("Controls", "OpenWindowKey", Key.B, "Keybind to immediately open the DOORS Random Event window.");
-            AltOpenWindowKey = Config.Bind("Controls", "AltOpenWindowKey", Key.F8, "Alternative keybind to immediately open the Random Event window.");
-            InstantChaosKey = Config.Bind("Controls", "InstantChaosKey", Key.N, "Keybind to immediately activate a random challenge right away.");
-            SelectorMenuKey = Config.Bind("Controls", "SelectorMenuKey", Key.F7, "Keybind to open/close the Challenge Selector Menu to pick and activate any challenge.");
+            SelectorMenuKey = Config.Bind("Controls", "SelectorMenuKey", Key.F7, "Keybind to open/close the Challenge Selector Menu.");
             ShowActiveChallenges = Config.Bind("UI", "ShowActiveChallenges", true, "Show active timed challenges list on the HUD.");
             ShowNextEventTimer = Config.Bind("UI", "ShowNextEventTimer", true, "Show small NEXT EVENT countdown in the top right.");
             HudSoundVolume = Config.Bind("Audio", "HudSoundVolume", 0.7f, "Volume of the DOORS roulette/selection sound effects (0.0 to 1.0).");
@@ -988,9 +982,8 @@ namespace UltrakillChaosMod
             }
 
             bool inLevel = IsInPlayableLevel();
-            string openKeyName = _plugin.OpenWindowKey.Value.ToString().ToUpperInvariant();
-            string instantKeyName = _plugin.InstantChaosKey.Value.ToString().ToUpperInvariant();
-            string hintLabel = string.Format("[{0}: WINDOW | {1}: INSTANT]", openKeyName, instantKeyName);
+            string openKeyName = _plugin.SelectorMenuKey.Value.ToString().ToUpperInvariant();
+            string hintLabel = string.Format("[{0}] MENU", openKeyName);
 
             if (!inLevel)
             {
@@ -1101,8 +1094,6 @@ namespace UltrakillChaosMod
                 }
             }
 
-            bool openPressed = WasKeyJustPressed(_plugin.OpenWindowKey.Value) || WasKeyJustPressed(_plugin.AltOpenWindowKey.Value);
-            bool instantPressed = WasKeyJustPressed(_plugin.InstantChaosKey.Value);
             bool menuPressed = WasKeyJustPressed(_plugin.SelectorMenuKey.Value);
 
             if (menuPressed)
@@ -1116,14 +1107,12 @@ namespace UltrakillChaosMod
                 Cursor.visible = true;
             }
 
-            if (instantPressed && !SelectorMenuOpen) TriggerInstantChallenge();
-
             switch (_phase)
             {
                 case VotePhase.Idle:
                 {
                     _nextEventTimer -= udt;
-                    if (_nextEventTimer <= 0f || openPressed)
+                    if (_nextEventTimer <= 0f)
                     {
                         StartNewVoteWindow();
                         break;
@@ -1134,12 +1123,6 @@ namespace UltrakillChaosMod
                 case VotePhase.Rolling:
                 {
                     _phaseTimer -= udt;
-
-                    if (openPressed)
-                    {
-                        FinalizeVote(_plannedWinner >= 0 ? _plannedWinner : _runtime.Rng.Next(4));
-                        break;
-                    }
 
                     if (_plugin.AllowNumpadVote.Value && Keyboard.current != null)
                     {
@@ -1202,12 +1185,11 @@ namespace UltrakillChaosMod
                 {
                     _phaseTimer -= udt;
                     _hud.SetVoteVisible(true, _candidates, 0f, _winnerIndex, true, openKeyName);
-                    if (_phaseTimer <= 0f || openPressed)
+                    if (_phaseTimer <= 0f)
                     {
                         _phase = VotePhase.Idle;
                         _nextEventTimer = _plugin.EventInterval.Value;
                         if (_runtime.FastVotingNextDuration > 0f) _nextEventTimer = Mathf.Min(_nextEventTimer, 4f);
-                        if (openPressed) StartNewVoteWindow();
                     }
                     break;
                 }
@@ -1392,7 +1374,7 @@ namespace UltrakillChaosMod
             }
 
             _hud.PlayAppearSound(_plugin.HudSoundVolume.Value);
-            _hud.SetVoteVisible(true, _candidates, _phaseTimer, -1, false, _plugin.OpenWindowKey.Value.ToString().ToUpperInvariant());
+            _hud.SetVoteVisible(true, _candidates, _phaseTimer, -1, false, _plugin.SelectorMenuKey.Value.ToString().ToUpperInvariant());
         }
 
         private void FinalizeVote(int index)
