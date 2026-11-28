@@ -1199,7 +1199,11 @@ namespace UltrakillChaosMod
 
             if (_nextTimerText != null)
             {
-                if (showNextTimer && !votePanelOpen && nextEventSeconds >= 0f)
+                if (showNextTimer && !votePanelOpen && nextEventSeconds < -1.5f)
+                {
+                    _nextTimerText.text = "RANDOMIZER: PAUSED";
+                }
+                else if (showNextTimer && !votePanelOpen && nextEventSeconds >= 0f)
                 {
                     _nextTimerText.text = string.Format("NEXT EVENT: {0}s", Mathf.CeilToInt(nextEventSeconds));
                 }
