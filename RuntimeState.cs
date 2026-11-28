@@ -155,6 +155,10 @@ namespace UltrakillChaosMod
         public int HeavyFogCount;
         public float NonLethalNukeUntil;
         public Vector3 NukeTargetPos;
+        public int HerobrineCount;
+        public int WarCount;
+        public float WarTimeRemaining;
+        public readonly List<EnemyIdentifier> WarEnemies = new List<EnemyIdentifier>();
         public int ShotgunBoomCount;
         public int BloodHunterCount;
         public int EnragedEnemiesCount;
@@ -402,6 +406,10 @@ namespace UltrakillChaosMod
             BloodMoonTimer = 0f;
             HeavyFogCount = 0;
             NonLethalNukeUntil = 0f;
+            HerobrineCount = 0;
+            WarCount = 0;
+            WarTimeRemaining = 0f;
+            WarEnemies.Clear();
             ShotgunBoomCount = 0;
             BloodHunterCount = 0;
             EnragedEnemiesCount = 0;
