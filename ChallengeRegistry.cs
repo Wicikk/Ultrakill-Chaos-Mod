@@ -1337,18 +1337,7 @@ namespace UltrakillChaosMod
                 null, null
             );
 
-            // 128. HEROBRINE
-            logic["spawn_herobrine"] = new EventLogic(
-                delegate(ChaosRuntime rt) { rt.HerobrineCount++; SpawnHerobrine(); },
-                delegate(ChaosRuntime rt, float dt) { UpdateHerobrine(dt); },
-                delegate(ChaosRuntime rt)
-                {
-                    rt.HerobrineCount = Mathf.Max(0, rt.HerobrineCount - 1);
-                    if (rt.HerobrineCount == 0) DestroyHerobrine();
-                }
-            );
-
-            // 129. WAR (10 Radiant Soldiers + 4 Guttermen + 4 Guttertanks, 60s to kill all or die)
+            // 129. WAR (8 Radiant Soldiers + 4 Guttermen + 4 Guttertanks, 60s, half HP)
             logic["war_gauntlet"] = new EventLogic(
                 delegate(ChaosRuntime rt) { StartWar(rt); },
                 delegate(ChaosRuntime rt, float dt) { UpdateWar(rt, dt); },
@@ -1361,9 +1350,63 @@ namespace UltrakillChaosMod
                 null, null
             );
 
-            // 131. VIDEO (fullscreen MP4, Q to skip silently)
+            // 131. GABRIEL EDIT (fullscreen MP4, Q to skip silently)
             logic["surprise_video"] = new EventLogic(
                 delegate(ChaosRuntime rt) { PlayEmbeddedVideo(); },
+                null, null
+            );
+
+            // 132. BIG HEAD (2.6x enemy heads & head hitboxes)
+            logic["big_head"] = new EventLogic(
+                delegate(ChaosRuntime rt) { rt.BigHeadCount++; _bigHeadTimer = 0f; ApplyBigHeads(); },
+                delegate(ChaosRuntime rt, float dt)
+                {
+                    _bigHeadTimer += dt;
+                    if (_bigHeadTimer >= 0.4f) { _bigHeadTimer = 0f; ApplyBigHeads(); }
+                },
+                delegate(ChaosRuntime rt)
+                {
+                    rt.BigHeadCount = Mathf.Max(0, rt.BigHeadCount - 1);
+                    if (rt.BigHeadCount == 0) RestoreBigHeads();
+                }
+            );
+
+            // 133. HULK (huge V1, no guns/arms, 4x ground slam damage)
+            logic["hulk_mode"] = new EventLogic(
+                delegate(ChaosRuntime rt)
+                {
+                    rt.HulkCount++;
+                    rt.NoGunsCount++;
+                    rt.NoArmsCount++;
+                    ApplyCurrentWalkSpeed(rt);
+                    ApplyCurrentJumpPower(rt);
+                },
+                delegate(ChaosRuntime rt, float dt)
+                {
+                    NewMovement nm = ChaosRuntime.GetSingleton<NewMovement>();
+                    if (nm != null && rt.HasBaseWalkSpeed) nm.walkSpeed = rt.BaseWalkSpeed * 1.35f;
+                    if (nm != null && rt.HasBaseJumpPower) nm.jumpPower = rt.BaseJumpPower * 1.25f;
+                },
+                delegate(ChaosRuntime rt)
+                {
+                    rt.HulkCount = Mathf.Max(0, rt.HulkCount - 1);
+                    rt.NoGunsCount = Mathf.Max(0, rt.NoGunsCount - 1);
+                    rt.NoArmsCount = Mathf.Max(0, rt.NoArmsCount - 1);
+                    ApplyCurrentWalkSpeed(rt);
+                    ApplyCurrentJumpPower(rt);
+                }
+            );
+
+            // 134. SPIDER MAN (Whiplash can grapple walls/surfaces for 60s)
+            logic["spider_man"] = new EventLogic(
+                delegate(ChaosRuntime rt) { rt.SpiderManCount++; },
+                delegate(ChaosRuntime rt, float dt) { UpdateSpiderManHook(); },
+                delegate(ChaosRuntime rt) { rt.SpiderManCount = Mathf.Max(0, rt.SpiderManCount - 1); }
+            );
+
+            // 135. EYE OF CTHULHU (infinite flying screen eye)
+            logic["eye_of_cthulhu"] = new EventLogic(
+                delegate(ChaosRuntime rt) { rt.EyeOfCthulhuActive = true; },
                 null, null
             );
 
@@ -1597,6 +1640,96 @@ namespace UltrakillChaosMod
             }
         }
 
+        private static float _bigHeadTimer;
+        private static readonly Dictionary<int, Vector3> _savedHeadScales = new Dictionary<int, Vector3>();
+
+        private static void ApplyBigHeads()
+        {
+            EnemyTracker et = ChaosRuntime.GetSingleton<EnemyTracker>();
+            if (et == null) return;
+            List<EnemyIdentifier> enemies = et.GetCurrentEnemies();
+            if (enemies == null) return;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                EnemyIdentifier eid = enemies[i];
+                if (eid == null || eid.dead) continue;
+                EnemyIdentifierIdentifier[] parts = eid.GetComponentsInChildren<EnemyIdentifierIdentifier>(true);
+                for (int p = 0; p < parts.Length; p++)
+                {
+                    EnemyIdentifierIdentifier part = parts[p];
+                    if (part == null) continue;
+                    string n = part.gameObject.name;
+                    if (n.IndexOf("head", StringComparison.OrdinalIgnoreCase) >= 0 || (eid.weakPoint != null && part.gameObject == eid.weakPoint))
+                    {
+                        int id = part.transform.GetInstanceID();
+                        if (!_savedHeadScales.ContainsKey(id)) _savedHeadScales[id] = part.transform.localScale;
+                        part.transform.localScale = _savedHeadScales[id] * 2.6f;
+                    }
+                }
+            }
+        }
+
+        private static void RestoreBigHeads()
+        {
+            EnemyTracker et = ChaosRuntime.GetSingleton<EnemyTracker>();
+            List<EnemyIdentifier> enemies = et != null ? et.GetCurrentEnemies() : null;
+            if (enemies != null)
+            {
+                for (int i = 0; i < enemies.Count; i++)
+                {
+                    EnemyIdentifier eid = enemies[i];
+                    if (eid == null) continue;
+                    EnemyIdentifierIdentifier[] parts = eid.GetComponentsInChildren<EnemyIdentifierIdentifier>(true);
+                    for (int p = 0; p < parts.Length; p++)
+                    {
+                        if (parts[p] == null) continue;
+                        Vector3 orig;
+                        if (_savedHeadScales.TryGetValue(parts[p].transform.GetInstanceID(), out orig))
+                        {
+                            parts[p].transform.localScale = orig;
+                        }
+                    }
+                }
+            }
+            _savedHeadScales.Clear();
+        }
+
+        private static bool _hookFieldsInit;
+        private static System.Reflection.FieldInfo _fiReturning, _fiHookPoint, _fiThrowDir, _fiEnviroMask, _fiCaughtTr, _fiCaughtPt, _fiCaughtCol;
+
+        private static void UpdateSpiderManHook()
+        {
+            HookArm ha = ChaosRuntime.GetSingleton<HookArm>();
+            if (ha == null || ha.state != HookState.Throwing) return;
+            if (!_hookFieldsInit)
+            {
+                _hookFieldsInit = true;
+                System.Reflection.BindingFlags bf = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                System.Type ht = typeof(HookArm);
+                _fiReturning = ht.GetField("returning", bf);
+                _fiHookPoint = ht.GetField("hookPoint", bf);
+                _fiThrowDir = ht.GetField("throwDirection", bf);
+                _fiEnviroMask = ht.GetField("enviroMask", bf);
+                _fiCaughtTr = ht.GetField("caughtTransform", bf);
+                _fiCaughtPt = ht.GetField("caughtPoint", bf);
+                _fiCaughtCol = ht.GetField("caughtCollider", bf);
+            }
+            if (_fiReturning != null && (bool)_fiReturning.GetValue(ha)) return;
+            Vector3 hp = (Vector3)_fiHookPoint.GetValue(ha);
+            Vector3 td = (Vector3)_fiThrowDir.GetValue(ha);
+            LayerMask mask = (LayerMask)_fiEnviroMask.GetValue(ha);
+
+            RaycastHit hit;
+            if (Physics.Raycast(hp - td * 1.5f, td, out hit, 6.5f, mask))
+            {
+                _fiCaughtTr.SetValue(ha, hit.transform);
+                _fiCaughtPt.SetValue(ha, hit.point);
+                _fiHookPoint.SetValue(ha, hit.point);
+                _fiCaughtCol.SetValue(ha, hit.collider);
+                ha.state = HookState.Pulling;
+            }
+        }
+
         private static void DestroyHerobrine()
         {
             if (_herobrineObj != null)
@@ -1644,6 +1777,7 @@ namespace UltrakillChaosMod
                             eid.radianceTier = 1.5f;
                             eid.BuffAll();
                         }
+                        eid.health *= 0.5f;
                         rt.WarEnemies.Add(eid);
                     }
                 }
@@ -2303,12 +2437,12 @@ namespace UltrakillChaosMod
                 if (rt.BloodMoonCount > 0)
                 {
                     RenderSettings.fogColor = new Color(0.45f, 0.02f, 0.02f, 1f);
-                    RenderSettings.fogDensity = rt.HeavyFogCount > 0 ? 0.13f : 0.06f;
+                    RenderSettings.fogDensity = rt.HeavyFogCount > 0 ? 0.42f : 0.12f;
                 }
                 else if (rt.HeavyFogCount > 0)
                 {
                     RenderSettings.fogColor = new Color(0.55f, 0.58f, 0.62f, 1f);
-                    RenderSettings.fogDensity = 0.14f;
+                    RenderSettings.fogDensity = 0.42f;
                 }
                 else
                 {
