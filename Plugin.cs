@@ -39,6 +39,7 @@ namespace UltrakillChaosMod
         internal ConfigEntry<bool> ShowNextEventTimer;
         internal ConfigEntry<float> HudSoundVolume;
         internal ConfigEntry<Key> SelectorMenuKey;
+        internal ConfigEntry<Key> ToggleRandomizerKey;
 
         private void Awake()
         {
@@ -54,6 +55,7 @@ namespace UltrakillChaosMod
             AllowBuffs = Config.Bind("Challenges", "AllowBuffs", true, "Allow positive buff challenges.");
             AllowNumpadVote = Config.Bind("Controls", "AllowNumpadPick", true, "Allow pressing Numpad 1-4 while the window is open to pick one of the 4 challenges early.");
             SelectorMenuKey = Config.Bind("Controls", "SelectorMenuKey", Key.F7, "Keybind to open/close the Challenge Selector Menu.");
+            ToggleRandomizerKey = Config.Bind("Controls", "ToggleRandomizerKey", Key.F6, "Keybind to pause/resume the automatic randomizer.");
             ShowActiveChallenges = Config.Bind("UI", "ShowActiveChallenges", true, "Show active timed challenges list on the HUD.");
             ShowNextEventTimer = Config.Bind("UI", "ShowNextEventTimer", true, "Show small NEXT EVENT countdown in the top right.");
             HudSoundVolume = Config.Bind("Audio", "HudSoundVolume", 0.7f, "Volume of the DOORS roulette/selection sound effects (0.0 to 1.0).");
@@ -759,6 +761,7 @@ namespace UltrakillChaosMod
         private int _rouletteTotalSteps = 12;
         private float _rouletteStepTimer;
         private int _lastKnownKills;
+        private bool _randomizerPaused;
 
         public bool SelectorMenuOpen { get; private set; }
         public int ChallengeCount { get { return _allChallenges != null ? _allChallenges.Count : 0; } }
@@ -1095,6 +1098,13 @@ namespace UltrakillChaosMod
             }
 
             bool menuPressed = WasKeyJustPressed(_plugin.SelectorMenuKey.Value);
+            bool toggleRandomizerPressed = WasKeyJustPressed(_plugin.ToggleRandomizerKey.Value);
+
+            if (toggleRandomizerPressed)
+            {
+                _randomizerPaused = !_randomizerPaused;
+                _hud.ShowBanner(_randomizerPaused ? "RANDOMIZER PAUSED" : "RANDOMIZER RESUMED", 1.8f);
+            }
 
             if (menuPressed)
             {
@@ -1111,11 +1121,14 @@ namespace UltrakillChaosMod
             {
                 case VotePhase.Idle:
                 {
-                    _nextEventTimer -= udt;
-                    if (_nextEventTimer <= 0f)
+                    if (!_randomizerPaused)
                     {
-                        StartNewVoteWindow();
-                        break;
+                        _nextEventTimer -= udt;
+                        if (_nextEventTimer <= 0f)
+                        {
+                            StartNewVoteWindow();
+                            break;
+                        }
                     }
                     _hud.SetVoteVisible(false, null, 0f, -1, false, openKeyName);
                     break;
@@ -1197,7 +1210,7 @@ namespace UltrakillChaosMod
 
             _hud.UpdateActiveHud(
                 _activeChallenges,
-                _nextEventTimer,
+                _randomizerPaused ? -2f : _nextEventTimer,
                 _plugin.ShowNextEventTimer.Value,
                 _plugin.ShowActiveChallenges.Value,
                 _phase != VotePhase.Idle,
