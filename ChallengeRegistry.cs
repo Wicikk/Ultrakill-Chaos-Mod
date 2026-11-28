@@ -1361,7 +1361,48 @@ namespace UltrakillChaosMod
                 null, null
             );
 
+            // 131. VIDEO (fullscreen MP4, Q to skip silently)
+            logic["surprise_video"] = new EventLogic(
+                delegate(ChaosRuntime rt) { PlayEmbeddedVideo(); },
+                null, null
+            );
+
             return EventLoader.LoadFromJson(logic);
+        }
+
+        private static string _cachedVideoPath;
+
+        private static void PlayEmbeddedVideo()
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(_cachedVideoPath))
+                {
+                    string tempPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "uk_chaos_vid.mp4");
+                    if (!System.IO.File.Exists(tempPath))
+                    {
+                        using (System.IO.Stream s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("chaos_video.mp4"))
+                        {
+                            if (s == null) return;
+                            using (System.IO.FileStream fs = System.IO.File.Create(tempPath))
+                            {
+                                byte[] buf = new byte[65536];
+                                int read;
+                                while ((read = s.Read(buf, 0, buf.Length)) > 0)
+                                {
+                                    fs.Write(buf, 0, read);
+                                }
+                            }
+                        }
+                    }
+                    _cachedVideoPath = tempPath;
+                }
+                if (ChaosPlugin.Instance != null && ChaosPlugin.Instance.Hud != null)
+                {
+                    ChaosPlugin.Instance.Hud.PlayFullscreenVideo(_cachedVideoPath);
+                }
+            }
+            catch { }
         }
 
         // --- HEROBRINE (Blockbench 6-cube mesh + herobrine_skin.png) ---
@@ -1399,7 +1440,7 @@ namespace UltrakillChaosMod
             return _herobrineTex;
         }
 
-        private static void AddMcBox(List<Vector3> verts, List<int> tris, List<Vector2> uvs,
+        private static void AddMcBox(List<Vector3> verts, List<int> tris, List<Vector2> uvs, List<Color> cols,
             Vector3 from, Vector3 to,
             Vector4 uvNorth, Vector4 uvEast, Vector4 uvSouth, Vector4 uvWest, Vector4 uvUp, Vector4 uvDown)
         {
@@ -1408,20 +1449,21 @@ namespace UltrakillChaosMod
             Vector3 mn = new Vector3((from.x - 8f) * s, (from.y + 15f) * s, (from.z - 8f) * s);
             Vector3 mx = new Vector3((to.x - 8f) * s, (to.y + 15f) * s, (to.z - 8f) * s);
 
-            // 6 faces: North(-Z), South(+Z), East(+X), West(-X), Up(+Y), Down(-Y)
-            AddQuad(verts, tris, uvs, new Vector3(mn.x, mn.y, mn.z), new Vector3(mx.x, mn.y, mn.z), new Vector3(mx.x, mx.y, mn.z), new Vector3(mn.x, mx.y, mn.z), uvNorth);
-            AddQuad(verts, tris, uvs, new Vector3(mx.x, mn.y, mx.z), new Vector3(mn.x, mn.y, mx.z), new Vector3(mn.x, mx.y, mx.z), new Vector3(mx.x, mx.y, mx.z), uvSouth);
-            AddQuad(verts, tris, uvs, new Vector3(mx.x, mn.y, mn.z), new Vector3(mx.x, mn.y, mx.z), new Vector3(mx.x, mx.y, mx.z), new Vector3(mx.x, mx.y, mn.z), uvEast);
-            AddQuad(verts, tris, uvs, new Vector3(mn.x, mn.y, mx.z), new Vector3(mn.x, mn.y, mn.z), new Vector3(mn.x, mx.y, mn.z), new Vector3(mn.x, mx.y, mx.z), uvWest);
-            AddQuad(verts, tris, uvs, new Vector3(mn.x, mx.y, mn.z), new Vector3(mx.x, mx.y, mn.z), new Vector3(mx.x, mx.y, mx.z), new Vector3(mn.x, mx.y, mx.z), uvUp);
-            AddQuad(verts, tris, uvs, new Vector3(mn.x, mn.y, mx.z), new Vector3(mx.x, mn.y, mx.z), new Vector3(mx.x, mn.y, mn.z), new Vector3(mn.x, mn.y, mn.z), uvDown);
+            // 6 faces with subtle directional shading so 3D cubes pop clearly
+            AddQuad(verts, tris, uvs, cols, new Vector3(mn.x, mn.y, mn.z), new Vector3(mx.x, mn.y, mn.z), new Vector3(mx.x, mx.y, mn.z), new Vector3(mn.x, mx.y, mn.z), uvNorth, new Color(1.0f, 1.0f, 1.0f, 1f));
+            AddQuad(verts, tris, uvs, cols, new Vector3(mx.x, mn.y, mx.z), new Vector3(mn.x, mn.y, mx.z), new Vector3(mn.x, mx.y, mx.z), new Vector3(mx.x, mx.y, mx.z), uvSouth, new Color(0.75f, 0.75f, 0.75f, 1f));
+            AddQuad(verts, tris, uvs, cols, new Vector3(mx.x, mn.y, mn.z), new Vector3(mx.x, mn.y, mx.z), new Vector3(mx.x, mx.y, mx.z), new Vector3(mx.x, mx.y, mn.z), uvEast, new Color(0.86f, 0.86f, 0.86f, 1f));
+            AddQuad(verts, tris, uvs, cols, new Vector3(mn.x, mn.y, mx.z), new Vector3(mn.x, mn.y, mn.z), new Vector3(mn.x, mx.y, mn.z), new Vector3(mn.x, mx.y, mx.z), uvWest, new Color(0.82f, 0.82f, 0.82f, 1f));
+            AddQuad(verts, tris, uvs, cols, new Vector3(mn.x, mx.y, mn.z), new Vector3(mx.x, mx.y, mn.z), new Vector3(mx.x, mx.y, mx.z), new Vector3(mn.x, mx.y, mx.z), uvUp, new Color(0.95f, 0.95f, 0.95f, 1f));
+            AddQuad(verts, tris, uvs, cols, new Vector3(mn.x, mn.y, mx.z), new Vector3(mx.x, mn.y, mx.z), new Vector3(mx.x, mn.y, mn.z), new Vector3(mn.x, mn.y, mn.z), uvDown, new Color(0.60f, 0.60f, 0.60f, 1f));
         }
 
-        private static void AddQuad(List<Vector3> verts, List<int> tris, List<Vector2> uvs,
-            Vector3 bl, Vector3 br, Vector3 tr, Vector3 tl, Vector4 uv16)
+        private static void AddQuad(List<Vector3> verts, List<int> tris, List<Vector2> uvs, List<Color> cols,
+            Vector3 bl, Vector3 br, Vector3 tr, Vector3 tl, Vector4 uv16, Color shade)
         {
             int idx = verts.Count;
             verts.Add(bl); verts.Add(br); verts.Add(tr); verts.Add(tl);
+            cols.Add(shade); cols.Add(shade); cols.Add(shade); cols.Add(shade);
             tris.Add(idx); tris.Add(idx + 2); tris.Add(idx + 1);
             tris.Add(idx); tris.Add(idx + 3); tris.Add(idx + 2);
 
@@ -1440,30 +1482,32 @@ namespace UltrakillChaosMod
             List<Vector3> verts = new List<Vector3>();
             List<int> tris = new List<int>();
             List<Vector2> uvs = new List<Vector2>();
+            List<Color> cols = new List<Color>();
 
             // Head
-            AddMcBox(verts, tris, uvs, new Vector3(4, 9, 4), new Vector3(12, 17, 12),
+            AddMcBox(verts, tris, uvs, cols, new Vector3(4, 9, 4), new Vector3(12, 17, 12),
                 new Vector4(2, 2, 4, 4), new Vector4(0, 2, 2, 4), new Vector4(6, 2, 8, 4), new Vector4(4, 2, 6, 4), new Vector4(4, 2, 2, 0), new Vector4(6, 0, 4, 2));
             // Left Arm
-            AddMcBox(verts, tris, uvs, new Vector3(0, -3, 6), new Vector3(4, 9, 10),
+            AddMcBox(verts, tris, uvs, cols, new Vector3(0, -3, 6), new Vector3(4, 9, 10),
                 new Vector4(9, 13, 10, 16), new Vector4(8, 13, 9, 16), new Vector4(11, 13, 12, 16), new Vector4(10, 13, 11, 16), new Vector4(10, 13, 9, 12), new Vector4(11, 12, 10, 13));
             // Right Arm
-            AddMcBox(verts, tris, uvs, new Vector3(12, -3, 6), new Vector3(16, 9, 10),
+            AddMcBox(verts, tris, uvs, cols, new Vector3(12, -3, 6), new Vector3(16, 9, 10),
                 new Vector4(11, 5, 12, 8), new Vector4(10, 5, 11, 8), new Vector4(13, 5, 14, 8), new Vector4(12, 5, 13, 8), new Vector4(12, 5, 11, 4), new Vector4(13, 4, 12, 5));
             // Torso
-            AddMcBox(verts, tris, uvs, new Vector3(4, -3, 6), new Vector3(12, 9, 10),
+            AddMcBox(verts, tris, uvs, cols, new Vector3(4, -3, 6), new Vector3(12, 9, 10),
                 new Vector4(5, 5, 7, 8), new Vector4(4, 5, 5, 8), new Vector4(8, 5, 10, 8), new Vector4(7, 5, 8, 8), new Vector4(7, 5, 5, 4), new Vector4(9, 4, 7, 5));
             // Left Leg
-            AddMcBox(verts, tris, uvs, new Vector3(4, -15, 6), new Vector3(8, -3, 10),
+            AddMcBox(verts, tris, uvs, cols, new Vector3(4, -15, 6), new Vector3(8, -3, 10),
                 new Vector4(5, 13, 6, 16), new Vector4(4, 13, 5, 16), new Vector4(7, 13, 8, 16), new Vector4(6, 13, 7, 16), new Vector4(6, 13, 5, 12), new Vector4(7, 12, 6, 13));
             // Right Leg
-            AddMcBox(verts, tris, uvs, new Vector3(8, -15, 6), new Vector3(12, -3, 10),
+            AddMcBox(verts, tris, uvs, cols, new Vector3(8, -15, 6), new Vector3(12, -3, 10),
                 new Vector4(1, 5, 2, 8), new Vector4(0, 5, 1, 8), new Vector4(3, 5, 4, 8), new Vector4(2, 5, 3, 8), new Vector4(2, 5, 1, 4), new Vector4(3, 4, 2, 5));
 
             Mesh m = new Mesh();
             m.vertices = verts.ToArray();
             m.triangles = tris.ToArray();
             m.uv = uvs.ToArray();
+            m.colors = cols.ToArray();
             m.RecalculateNormals();
             return m;
         }
@@ -1494,6 +1538,24 @@ namespace UltrakillChaosMod
             if (tex != null) mat.mainTexture = tex;
             mr.material = mat;
 
+            // Add glowing white eyes on the front (-Z) face of the head
+            for (int e = -1; e <= 1; e += 2)
+            {
+                GameObject eye = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                Collider ec = eye.GetComponent<Collider>();
+                if (ec != null) UnityEngine.Object.Destroy(ec);
+                eye.transform.SetParent(_herobrineObj.transform, false);
+                eye.transform.localPosition = new Vector3(e * 0.125f, 1.75f, -0.258f);
+                eye.transform.localScale = new Vector3(0.11f, 0.055f, 1f);
+                Renderer er = eye.GetComponent<Renderer>();
+                if (er != null)
+                {
+                    Material em = new Material(sh);
+                    em.color = Color.white;
+                    er.material = em;
+                }
+            }
+
             _herobrineHitCd = 0.8f;
             _herobrineTpTimer = 3.5f;
         }
@@ -1512,6 +1574,7 @@ namespace UltrakillChaosMod
             }
             Vector3 lookAt = new Vector3(nm.transform.position.x, _herobrineObj.transform.position.y, nm.transform.position.z);
             _herobrineObj.transform.LookAt(lookAt);
+            _herobrineObj.transform.Rotate(0f, 180f, 0f);
 
             _herobrineTpTimer -= dt;
             if (_herobrineTpTimer <= 0f)
@@ -1543,14 +1606,14 @@ namespace UltrakillChaosMod
             }
         }
 
-        // --- WAR (10 Radiant Soldiers + 4 Guttermen + 4 Guttertanks, 60s timer) ---
+        // --- WAR (8 Radiant Soldiers + 4 Guttermen + 4 Guttertanks, 60s timer) ---
         private static void StartWar(ChaosRuntime rt)
         {
             rt.WarCount++;
             rt.WarTimeRemaining = 60f;
             rt.WarEnemies.Clear();
 
-            SpawnWarGroup(EnemyType.Soldier, 10, true, rt);
+            SpawnWarGroup(EnemyType.Soldier, 8, true, rt);
             SpawnWarGroup(EnemyType.Gutterman, 4, false, rt);
             SpawnWarGroup(EnemyType.Guttertank, 4, false, rt);
         }
