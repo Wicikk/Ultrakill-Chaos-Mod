@@ -1392,6 +1392,16 @@ namespace UltrakillChaosMod
                     rt.HulkCount = Mathf.Max(0, rt.HulkCount - 1);
                     rt.NoGunsCount = Mathf.Max(0, rt.NoGunsCount - 1);
                     rt.NoArmsCount = Mathf.Max(0, rt.NoArmsCount - 1);
+                    if (!rt.IsGunsBlocked)
+                    {
+                        GunControl gc = ChaosRuntime.GetSingleton<GunControl>();
+                        if (gc != null) { gc.YesWeapon(); gc.activated = true; }
+                    }
+                    if (!rt.IsArmsBlocked)
+                    {
+                        FistControl fc = ChaosRuntime.GetSingleton<FistControl>();
+                        if (fc != null) fc.YesFist();
+                    }
                     ApplyCurrentWalkSpeed(rt);
                     ApplyCurrentJumpPower(rt);
                 }
@@ -1399,9 +1409,9 @@ namespace UltrakillChaosMod
 
             // 134. SPIDER MAN (Whiplash can grapple walls/surfaces for 60s)
             logic["spider_man"] = new EventLogic(
-                delegate(ChaosRuntime rt) { rt.SpiderManCount++; },
-                delegate(ChaosRuntime rt, float dt) { UpdateSpiderManHook(); },
-                delegate(ChaosRuntime rt) { rt.SpiderManCount = Mathf.Max(0, rt.SpiderManCount - 1); }
+                delegate(ChaosRuntime rt) { rt.SpiderManCount++; _spiderActive = false; },
+                delegate(ChaosRuntime rt, float dt) { UpdateSpiderManHook(dt); },
+                delegate(ChaosRuntime rt) { rt.SpiderManCount = Mathf.Max(0, rt.SpiderManCount - 1); _spiderActive = false; }
             );
 
             // 135. EYE OF CTHULHU (infinite flying screen eye)
@@ -1694,39 +1704,66 @@ namespace UltrakillChaosMod
             _savedHeadScales.Clear();
         }
 
-        private static bool _hookFieldsInit;
-        private static System.Reflection.FieldInfo _fiReturning, _fiHookPoint, _fiThrowDir, _fiEnviroMask, _fiCaughtTr, _fiCaughtPt, _fiCaughtCol;
+        private static bool _spiderActive;
+        private static Vector3 _spiderTarget;
+        private static float _spiderTimer;
 
-        private static void UpdateSpiderManHook()
+        private static void UpdateSpiderManHook(float dt)
         {
+            InputManager im = ChaosRuntime.GetSingleton<InputManager>();
+            CameraController cc = ChaosRuntime.GetSingleton<CameraController>();
+            NewMovement nm = ChaosRuntime.GetSingleton<NewMovement>();
             HookArm ha = ChaosRuntime.GetSingleton<HookArm>();
-            if (ha == null || ha.state != HookState.Throwing) return;
-            if (!_hookFieldsInit)
-            {
-                _hookFieldsInit = true;
-                System.Reflection.BindingFlags bf = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
-                System.Type ht = typeof(HookArm);
-                _fiReturning = ht.GetField("returning", bf);
-                _fiHookPoint = ht.GetField("hookPoint", bf);
-                _fiThrowDir = ht.GetField("throwDirection", bf);
-                _fiEnviroMask = ht.GetField("enviroMask", bf);
-                _fiCaughtTr = ht.GetField("caughtTransform", bf);
-                _fiCaughtPt = ht.GetField("caughtPoint", bf);
-                _fiCaughtCol = ht.GetField("caughtCollider", bf);
-            }
-            if (_fiReturning != null && (bool)_fiReturning.GetValue(ha)) return;
-            Vector3 hp = (Vector3)_fiHookPoint.GetValue(ha);
-            Vector3 td = (Vector3)_fiThrowDir.GetValue(ha);
-            LayerMask mask = (LayerMask)_fiEnviroMask.GetValue(ha);
+            if (im == null || im.InputSource == null || cc == null || nm == null) return;
 
-            RaycastHit hit;
-            if (Physics.Raycast(hp - td * 1.5f, td, out hit, 6.5f, mask))
+            if (im.InputSource.Hook.WasPerformedThisFrame)
             {
-                _fiCaughtTr.SetValue(ha, hit.transform);
-                _fiCaughtPt.SetValue(ha, hit.point);
-                _fiHookPoint.SetValue(ha, hit.point);
-                _fiCaughtCol.SetValue(ha, hit.collider);
-                ha.state = HookState.Pulling;
+                if (_spiderActive)
+                {
+                    _spiderActive = false;
+                }
+                else
+                {
+                    RaycastHit hit;
+                    if (Physics.Raycast(cc.transform.position + cc.transform.forward * 0.8f, cc.transform.forward, out hit, 95f, ~0, QueryTriggerInteraction.Ignore))
+                    {
+                        if (hit.collider != null && hit.collider.GetComponentInParent<NewMovement>() == null)
+                        {
+                            _spiderActive = true;
+                            _spiderTarget = hit.point;
+                            _spiderTimer = 2.5f;
+                        }
+                    }
+                }
+            }
+
+            if (_spiderActive)
+            {
+                _spiderTimer -= dt;
+                if (im.InputSource.Jump.WasPerformedThisFrame || _spiderTimer <= 0f)
+                {
+                    _spiderActive = false;
+                    return;
+                }
+                Vector3 toTarget = _spiderTarget - (nm.transform.position + Vector3.up * 1.0f);
+                float dist = toTarget.magnitude;
+                if (dist <= 2.2f)
+                {
+                    _spiderActive = false;
+                    return;
+                }
+                if (nm.rb != null)
+                {
+                    nm.rb.velocity = (toTarget / dist) * 52f;
+                }
+                LineRenderer haLr = ha != null ? ha.GetComponent<LineRenderer>() : null;
+                if (haLr != null)
+                {
+                    haLr.enabled = true;
+                    haLr.positionCount = 2;
+                    haLr.SetPosition(0, ha.hand != null ? ha.hand.position : nm.transform.position + Vector3.up);
+                    haLr.SetPosition(1, _spiderTarget);
+                }
             }
         }
 
