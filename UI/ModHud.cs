@@ -37,6 +37,13 @@ namespace UltrakillChaosMod
         private RenderTexture _videoRt;
         private bool _videoStarted;
 
+        // Eye of Cthulhu flying screen distraction
+        private RawImage _eyeImage;
+        private Texture2D _eyeSheet;
+        private Vector2 _eyePos = new Vector2(-200f, 150f);
+        private Vector2 _eyeVel = new Vector2(420f, 290f);
+        private float _eyeAnimTimer;
+
         private readonly List<ActiveRowVisual> _activeRows = new List<ActiveRowVisual>();
 
         private TMP_FontAsset _ultrakillFont;
@@ -317,6 +324,23 @@ namespace UltrakillChaosMod
             _videoPlayer.SetTargetAudioSource(0, _videoAudio);
             _videoPlayer.loopPointReached += delegate { StopFullscreenVideo(); };
             _videoObj.SetActive(false);
+
+            GameObject eyeObj = new GameObject("EyeOfCthulhuOverlay");
+            eyeObj.transform.SetParent(transform, false);
+            RectTransform eyeRt = eyeObj.AddComponent<RectTransform>();
+            eyeRt.anchorMin = new Vector2(0.5f, 0.5f);
+            eyeRt.anchorMax = new Vector2(0.5f, 0.5f);
+            eyeRt.pivot = new Vector2(0.5f, 0.5f);
+            eyeRt.sizeDelta = new Vector2(240f, 160f);
+            _eyeImage = eyeObj.AddComponent<RawImage>();
+            _eyeImage.raycastTarget = false;
+            LoadEyeSheet();
+            if (_eyeSheet != null)
+            {
+                _eyeImage.texture = _eyeSheet;
+                _eyeImage.uvRect = new Rect(0f, 0f, 1f / 3f, 1f);
+            }
+            eyeObj.SetActive(false);
 
             // 1. Next Event small timer in top-right corner
             _nextTimerText = CreateText("NextTimer", transform, "", 17, TextAlignmentOptions.Right, new Color(1f, 1f, 1f, 0.88f));
@@ -1000,7 +1024,35 @@ namespace UltrakillChaosMod
             }
         }
 
-        public void UpdateActiveHud(List<ActiveChallenge> activeList, float nextEventSeconds, bool showNextTimer, bool showActiveList, bool votePanelOpen, bool inLevel, string hintLabel, bool v1Raged = false, bool mushrooms = false)
+        private void LoadEyeSheet()
+        {
+            if (_eyeSheet != null) return;
+            try
+            {
+                using (System.IO.Stream s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("eye_cthulhu_sheet.png"))
+                {
+                    if (s == null) return;
+                    byte[] bytes = new byte[s.Length];
+                    int read = 0;
+                    while (read < bytes.Length)
+                    {
+                        int n = s.Read(bytes, read, bytes.Length - read);
+                        if (n <= 0) break;
+                        read += n;
+                    }
+                    Texture2D tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                    if (ImageConversion.LoadImage(tex, bytes))
+                    {
+                        tex.filterMode = FilterMode.Point;
+                        tex.wrapMode = TextureWrapMode.Clamp;
+                        _eyeSheet = tex;
+                    }
+                }
+            }
+            catch { }
+        }
+
+        public void UpdateActiveHud(List<ActiveChallenge> activeList, float nextEventSeconds, bool showNextTimer, bool showActiveList, bool votePanelOpen, bool inLevel, string hintLabel, bool v1Raged = false, bool mushrooms = false, bool eyeOfCthulhu = false)
         {
             if (!EnsureBuilt()) return;
 
@@ -1043,8 +1095,36 @@ namespace UltrakillChaosMod
                 if (_selectorObj != null) _selectorObj.SetActive(false);
                 if (_fakeDeathObj != null) _fakeDeathObj.SetActive(false);
                 if (_warTimerText != null) _warTimerText.gameObject.SetActive(false);
+                if (_eyeImage != null) _eyeImage.gameObject.SetActive(false);
                 StopFullscreenVideo();
                 return;
+            }
+
+            if (_eyeImage != null)
+            {
+                if (eyeOfCthulhu)
+                {
+                    if (!_eyeImage.gameObject.activeSelf) _eyeImage.gameObject.SetActive(true);
+                    float udt = Time.unscaledDeltaTime;
+                    _eyePos += _eyeVel * udt;
+                    if (_eyePos.x > 820f) { _eyePos.x = 820f; _eyeVel.x = -Mathf.Abs(_eyeVel.x); }
+                    else if (_eyePos.x < -820f) { _eyePos.x = -820f; _eyeVel.x = Mathf.Abs(_eyeVel.x); }
+                    if (_eyePos.y > 430f) { _eyePos.y = 430f; _eyeVel.y = -Mathf.Abs(_eyeVel.y); }
+                    else if (_eyePos.y < -430f) { _eyePos.y = -430f; _eyeVel.y = Mathf.Abs(_eyeVel.y); }
+
+                    RectTransform ert = _eyeImage.rectTransform;
+                    ert.anchoredPosition = _eyePos;
+                    float ang = Mathf.Atan2(_eyeVel.y, _eyeVel.x) * Mathf.Rad2Deg;
+                    ert.localRotation = Quaternion.Euler(0f, 0f, ang);
+
+                    _eyeAnimTimer += udt * 8f;
+                    int f = Mathf.FloorToInt(_eyeAnimTimer) % 3;
+                    _eyeImage.uvRect = new Rect(f / 3f, 0f, 1f / 3f, 1f);
+                }
+                else if (_eyeImage.gameObject.activeSelf)
+                {
+                    _eyeImage.gameObject.SetActive(false);
+                }
             }
 
             if (_videoStarted && _videoObj != null && _videoObj.activeSelf)
