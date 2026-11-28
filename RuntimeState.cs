@@ -157,7 +157,6 @@ namespace UltrakillChaosMod
         public Vector3 NukeTargetPos;
         public int BigHeadCount;
         public int HulkCount;
-        public int SpiderManCount;
         public bool EyeOfCthulhuActive;
         public int WarCount;
         public float WarTimeRemaining;
@@ -411,7 +410,6 @@ namespace UltrakillChaosMod
             NonLethalNukeUntil = 0f;
             BigHeadCount = 0;
             HulkCount = 0;
-            SpiderManCount = 0;
             EyeOfCthulhuActive = false;
             WarCount = 0;
             WarTimeRemaining = 0f;
