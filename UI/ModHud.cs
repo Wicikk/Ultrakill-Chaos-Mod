@@ -27,6 +27,7 @@ namespace UltrakillChaosMod
         private GameObject _fakeDeathObj;
         private TextMeshProUGUI _fakeDeathSub;
         private float _fakeDeathTimer;
+        private TextMeshProUGUI _warTimerText;
 
         private readonly List<ActiveRowVisual> _activeRows = new List<ActiveRowVisual>();
 
@@ -279,6 +280,14 @@ namespace UltrakillChaosMod
             _fakeDeathSub.rectTransform.offsetMin = Vector2.zero;
             _fakeDeathSub.rectTransform.offsetMax = Vector2.zero;
             _fakeDeathObj.SetActive(false);
+
+            _warTimerText = CreateText("WarTimerText", transform, "", 32, TextAlignmentOptions.Center, new Color(1f, 0.22f, 0.14f, 1f));
+            RectTransform wtRt = _warTimerText.rectTransform;
+            wtRt.anchorMin = new Vector2(0.2f, 0.85f);
+            wtRt.anchorMax = new Vector2(0.8f, 0.94f);
+            wtRt.offsetMin = Vector2.zero;
+            wtRt.offsetMax = Vector2.zero;
+            _warTimerText.gameObject.SetActive(false);
 
             // 1. Next Event small timer in top-right corner
             _nextTimerText = CreateText("NextTimer", transform, "", 17, TextAlignmentOptions.Right, new Color(1f, 1f, 1f, 0.88f));
@@ -852,6 +861,18 @@ namespace UltrakillChaosMod
             return sp;
         }
 
+        public void SetWarTimer(bool visible, float secondsLeft, int aliveCount)
+        {
+            if (!EnsureBuilt() || _warTimerText == null) return;
+            if (!visible)
+            {
+                if (_warTimerText.gameObject.activeSelf) _warTimerText.gameObject.SetActive(false);
+                return;
+            }
+            if (!_warTimerText.gameObject.activeSelf) _warTimerText.gameObject.SetActive(true);
+            _warTimerText.text = string.Format("WAR — KILL ALL: {0:0.0}s ({1} LEFT)", Mathf.Max(0f, secondsLeft), aliveCount);
+        }
+
         public void ShowFakeDeathOverlay(float duration)
         {
             if (!EnsureBuilt() || _fakeDeathObj == null) return;
@@ -966,6 +987,7 @@ namespace UltrakillChaosMod
                 if (_bannerObj != null) _bannerObj.SetActive(false);
                 if (_selectorObj != null) _selectorObj.SetActive(false);
                 if (_fakeDeathObj != null) _fakeDeathObj.SetActive(false);
+                if (_warTimerText != null) _warTimerText.gameObject.SetActive(false);
                 return;
             }
 
