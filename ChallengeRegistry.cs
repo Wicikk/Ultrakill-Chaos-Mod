@@ -867,6 +867,7 @@ namespace UltrakillChaosMod
                                 GameObject nuke = UnityEngine.Object.Instantiate(drm.superExplosion, target, Quaternion.identity);
                                 if (nuke != null)
                                 {
+                                    rt.NukeTargetPos = target;
                                     rt.NonLethalNukeUntil = Time.unscaledTime + 1.5f;
                                     nuke.transform.localScale = Vector3.one * 8.0f;
                                     Explosion[] exps = nuke.GetComponentsInChildren<Explosion>(true);
@@ -875,8 +876,8 @@ namespace UltrakillChaosMod
                                         if (exps[i] == null) continue;
                                         exps[i].maxSize = Mathf.Max(exps[i].maxSize * 5.0f, 150f);
                                         exps[i].speed = 4.0f;
-                                        exps[i].damage = 25;
-                                        exps[i].playerDamageOverride = 25;
+                                        exps[i].damage = 65;
+                                        exps[i].playerDamageOverride = 65;
                                     }
                                 }
                             }
@@ -1308,7 +1309,7 @@ namespace UltrakillChaosMod
                 }
             );
 
-            // 126. HEAVY FOG (very thick fog for 30s)
+            // 126. FOG (very thick fog for 30s)
             logic["heavy_fog"] = new EventLogic(
                 delegate(ChaosRuntime rt)
                 {
@@ -1324,6 +1325,16 @@ namespace UltrakillChaosMod
                     rt.HeavyFogCount = Mathf.Max(0, rt.HeavyFogCount - 1);
                     ApplyActiveFog(rt);
                 }
+            );
+
+            // 127. GOD HUSKS (spawns Corpse of King Minos)
+            logic["spawn_corpse_minos"] = new EventLogic(
+                delegate(ChaosRuntime rt)
+                {
+                    SpawnEnemies(EnemyType.Minos, 1, false, rt.Rng);
+                    announce("THE CORPSE OF KING MINOS!");
+                },
+                null, null
             );
 
             return EventLoader.LoadFromJson(logic);
