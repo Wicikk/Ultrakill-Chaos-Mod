@@ -1,0 +1,1118 @@
+[
+    {
+        "id":  "no_arms",
+        "displayName":  "NO ARMS",
+        "tier":  "Hard",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_guns",
+        "displayName":  "NO GUNS",
+        "tier":  "Hard",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "fully_disarmed",
+        "displayName":  "NO HANDS & NO GUNS",
+        "tier":  "Extreme",
+        "duration":  12,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "weapon_roulette",
+        "displayName":  "WEAPON ROULETTE",
+        "tier":  "Medium",
+        "duration":  25,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "revolver_only",
+        "displayName":  "REVOLVER ONLY",
+        "tier":  "Medium",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "shotgun_only",
+        "displayName":  "SHOTGUN ONLY",
+        "tier":  "Medium",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "nailgun_only",
+        "displayName":  "NAILGUN / SAW ONLY",
+        "tier":  "Medium",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_alt_fire",
+        "displayName":  "NO ALT-FIRE",
+        "tier":  "Medium",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_primary_fire",
+        "displayName":  "NO PRIMARY FIRE",
+        "tier":  "Hard",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "trigger_happy",
+        "displayName":  "AUTO FIRE",
+        "tier":  "Chaos",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "butterfingers",
+        "displayName":  "MORE VARIANTS!",
+        "tier":  "Fun",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_jump",
+        "displayName":  "NO JUMPING",
+        "tier":  "Hard",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_dash_slide",
+        "displayName":  "NO DASH & SLIDE",
+        "tier":  "Hard",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_walking",
+        "displayName":  "NO WALKING",
+        "tier":  "Extreme",
+        "duration":  15,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "perma_slide",
+        "displayName":  "ONLY SLIDE",
+        "tier":  "Chaos",
+        "duration":  14,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "moon_gravity",
+        "displayName":  "MOON GRAVITY",
+        "tier":  "Fun",
+        "duration":  25,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "sonic_speed",
+        "displayName":  "SONIC!!",
+        "tier":  "Chaos",
+        "duration":  15,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "auto_bunnyhop",
+        "displayName":  "BUNNYHOP",
+        "tier":  "Fun",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "random_dashes",
+        "displayName":  "UNCONTROLLABLE LAUNCHES",
+        "tier":  "Hard",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "invert_move",
+        "displayName":  "INVERTED WASD",
+        "tier":  "Hard",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "invert_look",
+        "displayName":  "INVERTED MOUSE AIM",
+        "tier":  "Extreme",
+        "duration":  12,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "upside_down_cam",
+        "displayName":  "UPSIDE DOWN CAMERA",
+        "tier":  "Extreme",
+        "duration":  14,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "camera_spin",
+        "displayName":  "BARREL ROLL CAMERA",
+        "tier":  "Extreme",
+        "duration":  14,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "drunk_cam",
+        "displayName":  "DRUNK CAMERA",
+        "tier":  "Medium",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "earthquake",
+        "displayName":  "SHAKE!",
+        "tier":  "Medium",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "quake_fov",
+        "displayName":  "QUAKE PRO",
+        "tier":  "Fun",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "potato_144",
+        "displayName":  "144P GRAPHICS",
+        "tier":  "Fun",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_hud",
+        "displayName":  "NO HUD",
+        "tier":  "Hard",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "low_pitched",
+        "displayName":  "LOW PITCHED",
+        "tier":  "Fun",
+        "duration":  25,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "slow_mo",
+        "displayName":  "SLOW-MO",
+        "tier":  "Buff",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "turbo_time",
+        "displayName":  "FASTERRR!!",
+        "tier":  "Hard",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "fast_voting",
+        "displayName":  "FAST VOTING",
+        "tier":  "Chaos",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "FAST!",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "coin_flip_hp",
+        "displayName":  "50% 1 HP / 50% FULL HEAL",
+        "tier":  "Chaos",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "50/50",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "one_hp_no_heal",
+        "displayName":  "1 HP + NO HEAL",
+        "tier":  "Extreme",
+        "duration":  12,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_healing",
+        "displayName":  "ANTI-BLOOD",
+        "tier":  "Hard",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "glass_cannon",
+        "displayName":  "MORE DAMAGE",
+        "tier":  "Extreme",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "one_shot",
+        "displayName":  "ULTRAPAINT",
+        "tier":  "Extreme",
+        "duration":  10,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "blood_drain",
+        "displayName":  "HP DRAIN",
+        "tier":  "Hard",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "infinite_stamina",
+        "displayName":  "INFINITE STAMINA",
+        "tier":  "Buff",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_cooldowns",
+        "displayName":  "ZERO WEAPON COOLDOWNS",
+        "tier":  "Buff",
+        "duration":  5,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "overheal",
+        "displayName":  "OverHeal Orb",
+        "tier":  "Buff",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "200HP",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "dual_wield",
+        "displayName":  "DUAL WIELD",
+        "tier":  "Buff",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "15s",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "quad_wield",
+        "displayName":  "MACHINE IS GOD",
+        "tier":  "Buff",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "4 GUNS",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "double_style",
+        "displayName":  "DOUBLE STYLE POINTS",
+        "tier":  "Buff",
+        "duration":  25,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "ultra_radiant",
+        "displayName":  "ULTRA RADIANT ENEMIES",
+        "tier":  "Extreme",
+        "duration":  14,
+        "requiresActiveCombat":  true,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "sandify_enemies",
+        "displayName":  "SANDIFY LIVE ENEMIES",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "SAND",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "bless_random_enemy",
+        "displayName":  "NO KILLING ALLOWED",
+        "tier":  "Extreme",
+        "duration":  8,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "bombardment",
+        "displayName":  "AIRSTRIKE",
+        "tier":  "Extreme",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_filth",
+        "displayName":  "20 FILTH",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x20",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_stray",
+        "displayName":  "10 STRAYS",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x10",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_drones",
+        "displayName":  "15 DRONES",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x15",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_maurice",
+        "displayName":  "5 MALICIOUS FACES",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x5",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_cerberus",
+        "displayName":  "4 CERBERS",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x4",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_mindflayer",
+        "displayName":  "SPAWN MINDFLAYER!!",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "DANGER",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_soldiers",
+        "displayName":  "10 SOLDIERS",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x10",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_gutter_combo",
+        "displayName":  "3 GUTTERMAN AND GUTTERTANK",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "3+3",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_combo_bosses",
+        "displayName":  "SPAWN COMBO",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_insurrectionist",
+        "displayName":  "SPAWN INSURRECTIONIST!!",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "GIANT",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_hideous_mass",
+        "displayName":  "SPAWN HIDEOUS MASS!!",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "MASS",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_stalkers",
+        "displayName":  "5 STALKERS",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x5",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_idol_maurice",
+        "displayName":  "SPAWN IDOL + MAURICE",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "COMBO",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_mega_rat",
+        "displayName":  "SPAWN VERY CANCEROUS RODENT",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "RAT",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_big_johnator",
+        "displayName":  "SPAWN BIG JOHNATOR!!",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "JOHN",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_drone_wave",
+        "displayName":  "DRONE INVASION",
+        "tier":  "Hard",
+        "duration":  16,
+        "requiresActiveCombat":  true,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_filth_wave",
+        "displayName":  "FILTH APOCALYPSE",
+        "tier":  "Medium",
+        "duration":  16,
+        "requiresActiveCombat":  true,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_random_party",
+        "displayName":  "RANDOM ENEMY PARTY",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "PARTY",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_v2",
+        "displayName":  "SPAWN V2",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "V2!",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_minos_prime",
+        "displayName":  "MINOS PRIME",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "PRIME",
+        "weightMultiplier":  0.15
+    },
+    {
+        "id":  "flip_hud_stats",
+        "displayName":  "FLIP HUD STATS UPSIDE DOWN",
+        "tier":  "Fun",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "landmines_everywhere",
+        "displayName":  "LANDMINES EVERYWHERE!",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "MINES!",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "superhot_mode",
+        "displayName":  "SUPERHOT MODE",
+        "tier":  "Chaos",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "bouncy_floor",
+        "displayName":  "TRAMPOLINE FLOOR!",
+        "tier":  "Fun",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "reverse_grav_pulse",
+        "displayName":  "GRAVITY PULSE SHOCKS",
+        "tier":  "Chaos",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "mega_jump",
+        "displayName":  "MEGA JUMP!!!!",
+        "tier":  "Fun",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "slam_spam",
+        "displayName":  "FORCED GROUND SLAMS",
+        "tier":  "Chaos",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "random_blink",
+        "displayName":  "ENDERMAN BLINK",
+        "tier":  "Chaos",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "drunk_movement",
+        "displayName":  "WOBBLY DRUNK WALK",
+        "tier":  "Hard",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "railcannon_only",
+        "displayName":  "RAILCANNON ONLY",
+        "tier":  "Fun",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "rocket_only",
+        "displayName":  "ROCKET LAUNCHER ONLY",
+        "tier":  "Medium",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "coin_rain_buff",
+        "displayName":  "INFINITE COINS & SAWS",
+        "tier":  "Buff",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "style_jackpot",
+        "displayName":  "EACH KILL GIVE BLOOD",
+        "tier":  "Buff",
+        "duration":  14,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "pacifist_bet",
+        "displayName":  "NO KILLS FOR 10S BET",
+        "tier":  "Chaos",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "godlike_parry_heal",
+        "displayName":  "STAMINA + HARD DMG REGEN",
+        "tier":  "Buff",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_10_schisms",
+        "displayName":  "10 SCHISMS",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x10",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_6_streetcleaners",
+        "displayName":  "6 STREETCLEANERS",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x6",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_6_virtues",
+        "displayName":  "6 VIRTUES",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x6",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_8_mannequins",
+        "displayName":  "8 MANNEQUINS",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x8",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_4_sentries",
+        "displayName":  "4 SENTRIES",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x4",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_3_swordsmachines",
+        "displayName":  "3 SWORDSMACHINES!!",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x3",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_sisyphus_prime",
+        "displayName":  "SISYPHUS PRIME",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "PRIME",
+        "weightMultiplier":  0.15
+    },
+    {
+        "id":  "spawn_gabriel",
+        "displayName":  "GABRIEL",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "ANGEL",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_melee_apocalypse",
+        "displayName":  "10 PUPPETS + 10 FILTH",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x20",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "sandstorm_radiant",
+        "displayName":  "RADIANT SANDSTORM",
+        "tier":  "Extreme",
+        "duration":  16,
+        "requiresActiveCombat":  true,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "super_nuke_warning",
+        "displayName":  "MEGA NUKE IN 2.5S!",
+        "tier":  "Chaos",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_2_guttertanks",
+        "displayName":  "2 GUTTERTANKS + 4 DRONES",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "2+4",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_100_filth",
+        "displayName":  "100 FILTH",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "x100",
+        "weightMultiplier":  0.2
+    },
+    {
+        "id":  "minus_50_hp",
+        "displayName":  "-50 HP",
+        "tier":  "Hard",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "-50HP",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "flash_speed",
+        "displayName":  "FLASH",
+        "tier":  "Buff",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "shotgun_boom",
+        "displayName":  "BOOM!",
+        "tier":  "Buff",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "enraged_enemies",
+        "displayName":  "ENRAGED",
+        "tier":  "Extreme",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "blood_hunter",
+        "displayName":  "BLOOD HUNTER",
+        "tier":  "Buff",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "spawn_minotaur",
+        "displayName":  "MINOTAUR",
+        "tier":  "Extreme",
+        "duration":  0,
+        "requiresActiveCombat":  true,
+        "shortTag":  "BOSS!",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "small_player",
+        "displayName":  "SMALL",
+        "tier":  "Fun",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "rocket_ride",
+        "displayName":  "ROCKET RIDE!",
+        "tier":  "Fun",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "auto_aim",
+        "displayName":  "AUTO AIM",
+        "tier":  "Buff",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "v1_raged",
+        "displayName":  "RAGED",
+        "tier":  "Buff",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "bird_flight",
+        "displayName":  "BIRD!",
+        "tier":  "Fun",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "magic_mushrooms",
+        "displayName":  "MAGIC MUSHROOMS",
+        "tier":  "Chaos",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "crispy_audio",
+        "displayName":  "CRISPY AUDIO",
+        "tier":  "Fun",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "coins_stream",
+        "displayName":  "I WANT COINS",
+        "tier":  "Chaos",
+        "duration":  15,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "random_projectiles",
+        "displayName":  "RANDOM PROJECTILES",
+        "tier":  "Chaos",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "auto_parry",
+        "displayName":  "AUTO PARRY",
+        "tier":  "Buff",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "rocket_fountain",
+        "displayName":  "ROCKET TIME",
+        "tier":  "Chaos",
+        "duration":  16,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "no_self_damage",
+        "displayName":  "NO SELF DAMAGE",
+        "tier":  "Buff",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "tiny_enemies",
+        "displayName":  "TINY ENEMIES",
+        "tier":  "Fun",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "angels_want_you",
+        "displayName":  "ANGELS WANT YOU",
+        "tier":  "Extreme",
+        "duration":  18,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "ps1_mode",
+        "displayName":  "PS1",
+        "tier":  "Fun",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "fps_30",
+        "displayName":  "30 FPS",
+        "tier":  "Hard",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "mode_25d",
+        "displayName":  "2.5D",
+        "tier":  "Hard",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "fake_deaths",
+        "displayName":  "FAKE DEATHS",
+        "tier":  "Chaos",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "flame_bullets",
+        "displayName":  "FLAME",
+        "tier":  "Buff",
+        "duration":  22,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "slippery_floor",
+        "displayName":  "SLIPPERY FLOOR",
+        "tier":  "Hard",
+        "duration":  20,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "bonus_style_2500",
+        "displayName":  "+2500 STYLE POINTS",
+        "tier":  "Buff",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "+2500",
+        "weightMultiplier":  1
+    },
+    {
+        "id":  "pizza_face",
+        "displayName":  "PIZZA FACE",
+        "tier":  "Extreme",
+        "duration":  60,
+        "requiresActiveCombat":  false,
+        "shortTag":  null,
+        "weightMultiplier":  1
+    }
+]
