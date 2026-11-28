@@ -1407,13 +1407,6 @@ namespace UltrakillChaosMod
                 }
             );
 
-            // 134. SPIDER MAN (Whiplash can grapple walls/surfaces for 60s)
-            logic["spider_man"] = new EventLogic(
-                delegate(ChaosRuntime rt) { rt.SpiderManCount++; _spiderActive = false; },
-                delegate(ChaosRuntime rt, float dt) { UpdateSpiderManHook(dt); },
-                delegate(ChaosRuntime rt) { rt.SpiderManCount = Mathf.Max(0, rt.SpiderManCount - 1); _spiderActive = false; }
-            );
-
             // 135. EYE OF CTHULHU (infinite flying screen eye)
             logic["eye_of_cthulhu"] = new EventLogic(
                 delegate(ChaosRuntime rt) { rt.EyeOfCthulhuActive = true; },
@@ -1702,69 +1695,6 @@ namespace UltrakillChaosMod
                 }
             }
             _savedHeadScales.Clear();
-        }
-
-        private static bool _spiderActive;
-        private static Vector3 _spiderTarget;
-        private static float _spiderTimer;
-
-        private static void UpdateSpiderManHook(float dt)
-        {
-            InputManager im = ChaosRuntime.GetSingleton<InputManager>();
-            CameraController cc = ChaosRuntime.GetSingleton<CameraController>();
-            NewMovement nm = ChaosRuntime.GetSingleton<NewMovement>();
-            HookArm ha = ChaosRuntime.GetSingleton<HookArm>();
-            if (im == null || im.InputSource == null || cc == null || nm == null) return;
-
-            if (im.InputSource.Hook.WasPerformedThisFrame)
-            {
-                if (_spiderActive)
-                {
-                    _spiderActive = false;
-                }
-                else
-                {
-                    RaycastHit hit;
-                    if (Physics.Raycast(cc.transform.position + cc.transform.forward * 0.8f, cc.transform.forward, out hit, 95f, ~0, QueryTriggerInteraction.Ignore))
-                    {
-                        if (hit.collider != null && hit.collider.GetComponentInParent<NewMovement>() == null)
-                        {
-                            _spiderActive = true;
-                            _spiderTarget = hit.point;
-                            _spiderTimer = 2.5f;
-                        }
-                    }
-                }
-            }
-
-            if (_spiderActive)
-            {
-                _spiderTimer -= dt;
-                if (im.InputSource.Jump.WasPerformedThisFrame || _spiderTimer <= 0f)
-                {
-                    _spiderActive = false;
-                    return;
-                }
-                Vector3 toTarget = _spiderTarget - (nm.transform.position + Vector3.up * 1.0f);
-                float dist = toTarget.magnitude;
-                if (dist <= 2.2f)
-                {
-                    _spiderActive = false;
-                    return;
-                }
-                if (nm.rb != null)
-                {
-                    nm.rb.velocity = (toTarget / dist) * 52f;
-                }
-                LineRenderer haLr = ha != null ? ha.GetComponent<LineRenderer>() : null;
-                if (haLr != null)
-                {
-                    haLr.enabled = true;
-                    haLr.positionCount = 2;
-                    haLr.SetPosition(0, ha.hand != null ? ha.hand.position : nm.transform.position + Vector3.up);
-                    haLr.SetPosition(1, _spiderTarget);
-                }
-            }
         }
 
         private static void DestroyHerobrine()
