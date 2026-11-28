@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using UnityEngine.Video;
 
 namespace UltrakillChaosMod
 {
@@ -28,6 +30,12 @@ namespace UltrakillChaosMod
         private TextMeshProUGUI _fakeDeathSub;
         private float _fakeDeathTimer;
         private TextMeshProUGUI _warTimerText;
+        private GameObject _videoObj;
+        private RawImage _videoRaw;
+        private VideoPlayer _videoPlayer;
+        private AudioSource _videoAudio;
+        private RenderTexture _videoRt;
+        private bool _videoStarted;
 
         private readonly List<ActiveRowVisual> _activeRows = new List<ActiveRowVisual>();
 
@@ -288,6 +296,27 @@ namespace UltrakillChaosMod
             wtRt.offsetMin = Vector2.zero;
             wtRt.offsetMax = Vector2.zero;
             _warTimerText.gameObject.SetActive(false);
+
+            _videoObj = new GameObject("FullscreenVideoOverlay");
+            _videoObj.transform.SetParent(transform, false);
+            RectTransform vRt = _videoObj.AddComponent<RectTransform>();
+            vRt.anchorMin = Vector2.zero;
+            vRt.anchorMax = Vector2.one;
+            vRt.offsetMin = Vector2.zero;
+            vRt.offsetMax = Vector2.zero;
+            _videoRaw = _videoObj.AddComponent<RawImage>();
+            _videoRaw.color = Color.white;
+            _videoRaw.raycastTarget = false;
+            _videoAudio = _videoObj.AddComponent<AudioSource>();
+            _videoAudio.spatialBlend = 0f;
+            _videoAudio.volume = 1f;
+            _videoPlayer = _videoObj.AddComponent<VideoPlayer>();
+            _videoPlayer.playOnAwake = false;
+            _videoPlayer.renderMode = VideoRenderMode.RenderTexture;
+            _videoPlayer.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            _videoPlayer.SetTargetAudioSource(0, _videoAudio);
+            _videoPlayer.loopPointReached += delegate { StopFullscreenVideo(); };
+            _videoObj.SetActive(false);
 
             // 1. Next Event small timer in top-right corner
             _nextTimerText = CreateText("NextTimer", transform, "", 17, TextAlignmentOptions.Right, new Color(1f, 1f, 1f, 0.88f));
@@ -861,6 +890,29 @@ namespace UltrakillChaosMod
             return sp;
         }
 
+        public void PlayFullscreenVideo(string filePath)
+        {
+            if (!EnsureBuilt() || _videoObj == null || _videoPlayer == null) return;
+            if (_videoRt == null)
+            {
+                _videoRt = new RenderTexture(1280, 720, 0);
+                _videoRaw.texture = _videoRt;
+                _videoPlayer.targetTexture = _videoRt;
+            }
+            _videoPlayer.url = filePath;
+            _videoObj.SetActive(true);
+            _videoObj.transform.SetAsLastSibling();
+            _videoStarted = true;
+            _videoPlayer.Play();
+        }
+
+        public void StopFullscreenVideo()
+        {
+            _videoStarted = false;
+            if (_videoPlayer != null) _videoPlayer.Stop();
+            if (_videoObj != null) _videoObj.SetActive(false);
+        }
+
         public void SetWarTimer(bool visible, float secondsLeft, int aliveCount)
         {
             if (!EnsureBuilt() || _warTimerText == null) return;
@@ -870,7 +922,10 @@ namespace UltrakillChaosMod
                 return;
             }
             if (!_warTimerText.gameObject.activeSelf) _warTimerText.gameObject.SetActive(true);
-            _warTimerText.text = string.Format("WAR — KILL ALL: {0:0.0}s ({1} LEFT)", Mathf.Max(0f, secondsLeft), aliveCount);
+            float clamped = Mathf.Max(0f, secondsLeft);
+            int secs = Mathf.FloorToInt(clamped);
+            int ms = Mathf.FloorToInt((clamped - secs) * 100f);
+            _warTimerText.text = string.Format("00:{0:00}.<size=22>{1:00}</size>\n<size=18>KILL ALL ({2} LEFT)</size>", secs, ms, aliveCount);
         }
 
         public void ShowFakeDeathOverlay(float duration)
@@ -988,7 +1043,16 @@ namespace UltrakillChaosMod
                 if (_selectorObj != null) _selectorObj.SetActive(false);
                 if (_fakeDeathObj != null) _fakeDeathObj.SetActive(false);
                 if (_warTimerText != null) _warTimerText.gameObject.SetActive(false);
+                StopFullscreenVideo();
                 return;
+            }
+
+            if (_videoStarted && _videoObj != null && _videoObj.activeSelf)
+            {
+                if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame)
+                {
+                    StopFullscreenVideo();
+                }
             }
 
             if (_fakeDeathObj != null && _fakeDeathTimer > 0f)
