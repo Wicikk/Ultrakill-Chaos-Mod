@@ -196,10 +196,15 @@ namespace UltrakillChaosMod
 
             [HarmonyPatch(typeof(TimeController), "SetAllPitch")]
             [HarmonyPrefix]
-            private static void SetAllPitchPrefix(ref float pitch)
+            private static void SetAllPitchPrefix(TimeController __instance, ref float pitch)
             {
                 if (Instance == null || Instance.Runtime == null || Instance.Runtime.BypassPitchMod) return;
-                pitch *= Instance.Runtime.GetPitchMultiplier();
+                float mult = Instance.Runtime.GetPitchMultiplier();
+                if (Mathf.Abs(mult - 1f) > 0.01f && __instance != null)
+                {
+                    __instance.controlPitch = true;
+                }
+                pitch *= mult;
             }
 
             [HarmonyPatch(typeof(CameraController), "LateUpdate")]
