@@ -1168,5 +1168,14 @@
         "requiresActiveCombat":  true,
         "shortTag":  "DUO",
         "weightMultiplier":  1
+    },
+    {
+        "id":  "surprise_video",
+        "displayName":  "VIDEO",
+        "tier":  "Fun",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "MP4",
+        "weightMultiplier":  1
     }
 ]
