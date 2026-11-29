@@ -1186,5 +1186,14 @@
         "requiresActiveCombat":  false,
         "shortTag":  "INF",
         "weightMultiplier":  1
+    },
+    {
+        "id":  "fake_crash",
+        "displayName":  "CRASH",
+        "tier":  "Chaos",
+        "duration":  0,
+        "requiresActiveCombat":  false,
+        "shortTag":  "ERR",
+        "weightMultiplier":  1
     }
 ]
