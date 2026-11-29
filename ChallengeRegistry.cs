@@ -1413,6 +1413,18 @@ namespace UltrakillChaosMod
                 null, null
             );
 
+            // 136. CRASH (fake Windows/Unity crash freeze for 2.6s)
+            logic["fake_crash"] = new EventLogic(
+                delegate(ChaosRuntime rt)
+                {
+                    if (ChaosPlugin.Instance != null && ChaosPlugin.Instance.Hud != null)
+                    {
+                        ChaosPlugin.Instance.Hud.ShowFakeCrashOverlay(2.6f);
+                    }
+                },
+                null, null
+            );
+
             return EventLoader.LoadFromJson(logic);
         }
 
@@ -2064,6 +2076,7 @@ namespace UltrakillChaosMod
             Vector3 spawnPos = origin + fwd * 14f + Vector3.up * 2.0f;
             _pizzaFaceObj = new GameObject("ChaosPizzaFace");
             _pizzaFaceObj.transform.position = spawnPos;
+            _pizzaFaceObj.transform.localScale = Vector3.one * 2.0f;
             _pizzaFaceRenderer = _pizzaFaceObj.AddComponent<SpriteRenderer>();
             if (_pizzaSprites != null && _pizzaSprites.Length > 0)
             {
@@ -2109,7 +2122,7 @@ namespace UltrakillChaosMod
             }
 
             if (_pizzaHitCooldown > 0f) _pizzaHitCooldown -= dt;
-            if (dist <= 1.75f && _pizzaHitCooldown <= 0f)
+            if (dist <= 2.4f && _pizzaHitCooldown <= 0f)
             {
                 _pizzaHitCooldown = 1.6f;
                 nm.GetHurt(50, true);
