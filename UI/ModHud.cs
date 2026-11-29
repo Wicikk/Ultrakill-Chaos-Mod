@@ -29,6 +29,10 @@ namespace UltrakillChaosMod
         private GameObject _fakeDeathObj;
         private TextMeshProUGUI _fakeDeathSub;
         private float _fakeDeathTimer;
+        private GameObject _fakeCrashObj;
+        private float _fakeCrashTimer;
+        private bool _fakeCrashSavedAudio;
+        private float _fakeCrashSavedVol = 1f;
         private TextMeshProUGUI _warTimerText;
         private GameObject _videoObj;
         private RawImage _videoRaw;
@@ -300,6 +304,55 @@ namespace UltrakillChaosMod
             _fakeDeathSub.rectTransform.offsetMin = Vector2.zero;
             _fakeDeathSub.rectTransform.offsetMax = Vector2.zero;
             _fakeDeathObj.SetActive(false);
+
+            // Realistic Windows / Unity Fake Crash Overlay
+            _fakeCrashObj = new GameObject("FakeCrashOverlay");
+            _fakeCrashObj.transform.SetParent(transform, false);
+            RectTransform fcRt = _fakeCrashObj.AddComponent<RectTransform>();
+            fcRt.anchorMin = Vector2.zero;
+            fcRt.anchorMax = Vector2.one;
+            fcRt.offsetMin = Vector2.zero;
+            fcRt.offsetMax = Vector2.zero;
+            Image fcDim = _fakeCrashObj.AddComponent<Image>();
+            fcDim.color = new Color(0.85f, 0.85f, 0.85f, 0.35f);
+            fcDim.raycastTarget = false;
+
+            GameObject winBox = new GameObject("CrashDialog");
+            winBox.transform.SetParent(_fakeCrashObj.transform, false);
+            RectTransform wbRt = winBox.AddComponent<RectTransform>();
+            wbRt.anchorMin = new Vector2(0.5f, 0.5f);
+            wbRt.anchorMax = new Vector2(0.5f, 0.5f);
+            wbRt.pivot = new Vector2(0.5f, 0.5f);
+            wbRt.sizeDelta = new Vector2(560f, 220f);
+            Image wbBg = winBox.AddComponent<Image>();
+            wbBg.color = new Color(0.94f, 0.94f, 0.94f, 0.98f);
+            CreateLineBorder(winBox.transform, "WinBorder", 2f, new Color(0.2f, 0.2f, 0.2f, 1f));
+
+            GameObject titleBar = new GameObject("TitleBar");
+            titleBar.transform.SetParent(winBox.transform, false);
+            RectTransform tbRt = titleBar.AddComponent<RectTransform>();
+            tbRt.anchorMin = new Vector2(0f, 1f);
+            tbRt.anchorMax = new Vector2(1f, 1f);
+            tbRt.pivot = new Vector2(0.5f, 1f);
+            tbRt.anchoredPosition = Vector2.zero;
+            tbRt.sizeDelta = new Vector2(0f, 36f);
+            Image tbImg = titleBar.AddComponent<Image>();
+            tbImg.color = new Color(0.12f, 0.12f, 0.15f, 1f);
+
+            TextMeshProUGUI tbTxt = CreateText("CrashTitle", titleBar.transform, "ULTRAKILL - Unity 2022.3.20f1_c921a3", 15, TextAlignmentOptions.Left, Color.white);
+            tbTxt.rectTransform.anchorMin = Vector2.zero;
+            tbTxt.rectTransform.anchorMax = Vector2.one;
+            tbTxt.rectTransform.offsetMin = new Vector2(12f, 2f);
+            tbTxt.rectTransform.offsetMax = new Vector2(-12f, -2f);
+
+            TextMeshProUGUI bodyTxt = CreateText("CrashBody", winBox.transform,
+                "ULTRAKILL.exe caused an Access Violation (0xc0000005)\nin module UnityPlayer.dll at 0033:7ff9a412e8b0.\n\nCollecting crash dump...\nPlease wait while Windows reports the problem.",
+                16, TextAlignmentOptions.Left, new Color(0.1f, 0.1f, 0.1f, 1f));
+            bodyTxt.rectTransform.anchorMin = new Vector2(0f, 0f);
+            bodyTxt.rectTransform.anchorMax = new Vector2(1f, 1f);
+            bodyTxt.rectTransform.offsetMin = new Vector2(22f, 20f);
+            bodyTxt.rectTransform.offsetMax = new Vector2(-22f, -48f);
+            _fakeCrashObj.SetActive(false);
 
             _warTimerText = CreateText("WarTimerText", transform, "", 32, TextAlignmentOptions.Center, new Color(1f, 0.22f, 0.14f, 1f));
             RectTransform wtRt = _warTimerText.rectTransform;
@@ -978,6 +1031,37 @@ namespace UltrakillChaosMod
             _warTimerText.text = string.Format("00:{0:00}.<size=22>{1:00}</size>\n<size=18>KILL ALL ({2} LEFT)</size>", secs, ms, aliveCount);
         }
 
+        public void ShowFakeCrashOverlay(float duration)
+        {
+            if (!EnsureBuilt() || _fakeCrashObj == null) return;
+            if (!_fakeCrashSavedAudio)
+            {
+                _fakeCrashSavedVol = AudioListener.volume;
+                _fakeCrashSavedAudio = true;
+            }
+            AudioListener.volume = 0f;
+            Time.timeScale = 0f;
+            _fakeCrashTimer = duration;
+            _fakeCrashObj.SetActive(true);
+            _fakeCrashObj.transform.SetAsLastSibling();
+            try { System.Media.SystemSounds.Hand.Play(); } catch { }
+        }
+
+        private void HideFakeCrashOverlay()
+        {
+            _fakeCrashTimer = 0f;
+            if (_fakeCrashObj != null && _fakeCrashObj.activeSelf)
+            {
+                _fakeCrashObj.SetActive(false);
+                Time.timeScale = 1f;
+                if (_fakeCrashSavedAudio)
+                {
+                    AudioListener.volume = _fakeCrashSavedVol;
+                    _fakeCrashSavedAudio = false;
+                }
+            }
+        }
+
         public void ShowFakeDeathOverlay(float duration)
         {
             if (!EnsureBuilt() || _fakeDeathObj == null) return;
@@ -1120,10 +1204,17 @@ namespace UltrakillChaosMod
                 if (_bannerObj != null) _bannerObj.SetActive(false);
                 if (_selectorObj != null) _selectorObj.SetActive(false);
                 if (_fakeDeathObj != null) _fakeDeathObj.SetActive(false);
+                HideFakeCrashOverlay();
                 if (_warTimerText != null) _warTimerText.gameObject.SetActive(false);
                 if (_eyeImage != null) _eyeImage.gameObject.SetActive(false);
                 StopFullscreenVideo();
                 return;
+            }
+
+            if (_fakeCrashObj != null && _fakeCrashTimer > 0f)
+            {
+                _fakeCrashTimer -= Time.unscaledDeltaTime;
+                if (_fakeCrashTimer <= 0f) HideFakeCrashOverlay();
             }
 
             if (_eyeImage != null)
